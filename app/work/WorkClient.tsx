@@ -8,6 +8,7 @@ import {
   Github, 
   ExternalLink, 
   Search,
+  MessageSquare,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -61,7 +62,7 @@ export default function WorkClient({ projects }: Props) {
               Working Systems & Case Studies
             </h1>
             <p className="work-page-sub">
-              Projects act as evidence of capability. Explore system architectures, data flows, and technical deep-dives across AI engineering, voice systems, and full-stack applications.
+              Browse projects with a focus on the problem, implementation, engineering decisions, evidence and known limitations.
             </p>
 
             {/* Filters & Search */}
