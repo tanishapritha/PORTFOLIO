@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">Finance Eval architecture</title><desc id="desc">A financial agent proposal is checked by a deterministic ledger and evaluator against private expected effects.</desc>
+<rect width="1200" height="640" fill="#111216"/><text x="72" y="76" fill="#f7f6f2" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="3">FINANCE EVAL / VERIFICATION</text><text x="72" y="112" fill="#a3a7b6" font-family="Arial,sans-serif" font-size="18">The agent proposes. The ledger verifies.</text>
+<g font-family="Arial,sans-serif">
+<rect x="72" y="190" width="260" height="150" rx="14" fill="#20232d" stroke="#555b6d"/><text x="100" y="232" fill="#f7f6f2" font-size="18" font-weight="700">TASK FIXTURES</text><text x="100" y="270" fill="#b9bfce" font-size="16">Public facts + balances</text><text x="100" y="300" fill="#b9bfce" font-size="14">Versioned JSONL cases</text>
+<path d="M332 265H418" stroke="#e87952" stroke-width="3"/><path d="M406 253L418 265L406 277" stroke="#e87952" stroke-width="3" fill="none"/>
+<rect x="418" y="190" width="260" height="150" rx="14" fill="#20232d" stroke="#555b6d"/><text x="446" y="232" fill="#f7f6f2" font-size="18" font-weight="700">AGENT PROPOSAL</text><text x="446" y="270" fill="#b9bfce" font-size="16">Typed journal entries</text><text x="446" y="300" fill="#b9bfce" font-size="14">No access to gold labels</text>
+<path d="M678 265H764" stroke="#e87952" stroke-width="3"/><path d="M752 253L764 265L752 277" stroke="#e87952" stroke-width="3" fill="none"/>
+<rect x="764" y="190" width="260" height="150" rx="14" fill="#20232d" stroke="#e87952" stroke-width="2"/><text x="792" y="232" fill="#f7f6f2" font-size="18" font-weight="700">LEDGER + EVALUATOR</text><text x="792" y="270" fill="#b9bfce" font-size="16">Balance + rule checks</text><text x="792" y="300" fill="#b9bfce" font-size="14">Deterministic replay</text>
+<path d="M894 340V400" stroke="#e87952" stroke-width="3"/><path d="M882 388L894 400L906 388" stroke="#e87952" stroke-width="3" fill="none"/>
+<rect x="764" y="400" width="260" height="112" rx="14" fill="#191b23" stroke="#555b6d"/><text x="792" y="444" fill="#f7f6f2" font-size="18" font-weight="700">CASE RESULTS</text><text x="792" y="478" fill="#b9bfce" font-size="15">JSONL + aggregate report</text>
+<rect x="72" y="400" width="610" height="112" rx="14" fill="#191b23" stroke="#383c49"/><text x="100" y="444" fill="#e87952" font-size="16" font-weight="700">INDEPENDENT CORRECTNESS</text><text x="100" y="478" fill="#f7f6f2" font-size="20">Agent output is never its own ground truth.</text>
+</g></svg>
