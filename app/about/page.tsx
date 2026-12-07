@@ -16,12 +16,12 @@ export default function AboutPage() {
         <div className="container">
           {/* Header */}
           <div className="about-hero-block">
-            <span className="section-kicker">About The Builder</span>
+            <span className="section-kicker">About</span>
             <h1 className="about-page-title serif-display">
               Hi, I&apos;m Tanisha.
             </h1>
             <p className="about-lead">
-              I build AI systems, custom web applications, backend infrastructure, and workflow automations that solve real operational bottlenecks.
+              I’m a mechanical engineering undergraduate who moved into software and AI engineering. I build AI-powered products, backend services and evaluation tools.
             </p>
           </div>
 
@@ -33,13 +33,13 @@ export default function AboutPage() {
                 <h2 className="section-subheading serif-display">How I Approach Software</h2>
                 <div className="narrative-text-flow">
                   <p>
-                    I enjoy working on problems where the solution isn&apos;t obvious and the software needs to fit how people actually work. Too much software today forces teams to change their habits or buy bloated subscriptions they don&apos;t need.
+                    I enjoy problems where the correct solution is not obvious and where the hard work is in the system around the model: data contracts, state, integrations, testing and failure handling.
                   </p>
                   <p>
-                    My goal is simple: understand the core operational friction, determine whether AI or standard software is the right answer, and build a working system quickly that makes the business run faster.
+                    I try to choose the simplest reliable approach. Sometimes that means an LLM; sometimes it means deterministic application logic, a database constraint or a well-designed API.
                   </p>
                   <p>
-                    <strong>Sometimes the right solution isn&apos;t AI.</strong> If a clean database query, a deterministic webhook, or a simple script solves your problem reliably without the cost and unpredictability of an LLM, that is exactly what I will build.
+                    I care about being able to explain why a component exists, how it fails and how its behavior is tested.
                   </p>
                 </div>
               </div>
@@ -48,13 +48,13 @@ export default function AboutPage() {
                 <h2 className="section-subheading serif-display">Background & Experience</h2>
                 <div className="narrative-text-flow">
                   <p>
-                    My background spans full-stack engineering, multi-agent orchestration (LangGraph), data-sovereign local RAG pipelines (ChromaDB + Ollama), and asynchronous backend infrastructure (FastAPI + Redis Streams).
+                    My current focus is Python, FastAPI, TypeScript, PostgreSQL and AI engineering. My projects cover real-time voice workflows, financial-agent evaluation, document intelligence and backend orchestration.
                   </p>
                   <p>
-                    Previously, as an AI Engineer Intern at <strong>AptlyHired</strong>, I developed multi-format document ingestion pipelines and OCR vector retrieval systems for enterprise data testing.
+                    I currently work as an AI Engineering Intern at NextLite, contributing to Vanify, a team-built voice AI receptionist and onboarding platform. My work spans conversational workflows, backend APIs, integrations, debugging and deployment support.
                   </p>
                   <p>
-                    I frequently experiment, build prototypes, and publish technical architecture breakdowns online across developer communities.
+                    I document engineering decisions and prefer showing implementation evidence, test boundaries and known limitations over presenting prototypes as production systems.
                   </p>
                 </div>
               </div>
@@ -63,19 +63,19 @@ export default function AboutPage() {
               <div className="discovery-box-editorial">
                 <div className="discovery-kicker-row">
                   <Search size={15} />
-                  <span className="mono">SECONDARY CAPABILITY</span>
+                  <span className="mono">ENGINEERING PRINCIPLES</span>
                 </div>
                 <h3 className="discovery-title serif-display">
-                  I can also help you find the people who need what you&apos;re building.
+                  I care about the parts that make software dependable.
                 </h3>
                 <p className="discovery-desc">
-                  Building the product is only half the battle. I spend significant time around startup and developer ecosystems online, helping founders identify high-fit target companies, analyze pain points across Reddit and X, and assemble verified early-adopter lists.
+                  Clear ownership boundaries, reliable data models, observable workflows and tests for failure cases matter as much as the happy path.
                 </p>
                 <div className="discovery-tags">
-                  <span className="editorial-tag">ICP Research</span>
-                  <span className="editorial-tag">Market Analysis</span>
-                  <span className="editorial-tag">Community Signals</span>
-                  <span className="editorial-tag">Prospect Lists</span>
+                  <span className="editorial-tag">System design</span>
+                  <span className="editorial-tag">Testing</span>
+                  <span className="editorial-tag">Observability</span>
+                  <span className="editorial-tag">Reliability</span>
                 </div>
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function AboutPage() {
                 </div>
                 <div className="portrait-caption">
                   <span className="caption-name">Tanisha Pritha</span>
-                  <span className="caption-role">AI + Software Builder</span>
+                  <span className="caption-role">AI Engineer & Backend Developer</span>
                 </div>
               </div>
 

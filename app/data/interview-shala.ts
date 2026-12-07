@@ -59,5 +59,17 @@ The application distinguishes a successful API build from a working end-to-end v
         github: "https://github.com/tanishapritha/interview-shala",
         live: "https://web-ten-phi-49.vercel.app/"
     },
-    hasImage: true
+    hasImage: true,
+    status: "in-progress",
+    statusNote: "V1 implementation. The API, authenticated preparation flow and voice worker are present, but live interviews still depend on external provider credentials and worker deployment.",
+    evidence: [
+        "Clerk JWT verification and candidate ownership checks are implemented in the API.",
+        "The API issues LiveKit participant tokens; a separate worker integrates Deepgram, OpenRouter, Cartesia and Silero VAD.",
+        "Transcript provenance is separated: only trusted worker-originated final candidate turns can support the server-side assessment."
+    ],
+    limitations: [
+        "Live voice behavior requires configured provider accounts and a deployed LiveKit worker.",
+        "A successful build does not establish end-to-end audio quality or production reliability.",
+        "Interview scores are not presented as validated measurements."
+    ]
 };

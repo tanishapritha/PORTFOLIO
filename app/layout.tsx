@@ -3,8 +3,8 @@ import "./globals.css";
 import { siteConfig } from "@/app/data/siteConfig";
 
 export const metadata: Metadata = {
-  title: "Tanisha Pritha — AI + Software Builder",
-  description: "I turn business problems into working software. AI agents, apps, automation and intelligent systems built around how your business actually works.",
+  title: "Tanisha Pritha — AI Engineer & Backend Developer",
+  description: "AI engineering and backend development: voice AI, workflow systems, evaluation tooling, APIs and data infrastructure built with Python, FastAPI, TypeScript and PostgreSQL.",
   keywords: [
     "AI agents",
     "AI automation",
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: siteConfig.name, url: "https://github.com/tanishapritha" }],
   openGraph: {
-    title: "Tanisha Pritha — AI + Software Builder",
-    description: "I turn business problems into working software. AI agents, apps, automation and intelligent systems built around how your business actually works.",
+    title: "Tanisha Pritha — AI Engineer & Backend Developer",
+    description: "AI engineering and backend development: voice AI, workflow systems, evaluation tooling, APIs and data infrastructure built with Python, FastAPI, TypeScript and PostgreSQL.",
     type: "website",
   }
 };

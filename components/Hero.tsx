@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { siteConfig } from '@/app/data/siteConfig';
 
 export default function Hero() {
@@ -12,7 +12,7 @@ export default function Hero() {
         {/* Left Column: Core Positioning & CTAs */}
         <div className="hero-left-col">
           <div className="hero-kicker-row">
-            <span className="section-kicker">AI ENGINEER</span>
+            <span className="section-kicker">AI ENGINEERING · BACKEND</span>
             <div className="availability-pill">
               <span className="status-dot-green"></span>
               <span>{siteConfig.availability}</span>
@@ -20,11 +20,11 @@ export default function Hero() {
           </div>
 
           <h1 className="hero-headline serif-display">
-            I build <span className="serif-italic accent-text">AI systems that actually work.</span>
+            I build <span className="serif-italic accent-text">AI products and the backend systems behind them.</span>
           </h1>
 
           <p className="hero-subtext">
-            Agentic workflows, LLM applications, RAG, voice AI, and backend infrastructure built from research to working systems.
+            I work across Python, FastAPI, TypeScript and PostgreSQL to build voice AI, workflow systems and evaluation tooling, from APIs and data models to integrations, testing and deployment.
           </p>
 
           <div className="hero-actions-row">
@@ -33,6 +33,10 @@ export default function Hero() {
               <ArrowRight size={16} />
             </Link>
 
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-hero">
+              <FileText size={16} />
+              <span>Resume</span>
+            </a>
             <a href={siteConfig.socials.github} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-hero">
               <span>GitHub</span>
             </a>
@@ -54,7 +58,7 @@ export default function Hero() {
             </div>
             <div className="portrait-caption">
               <span className="caption-name">Tanisha Pritha</span>
-              <span className="caption-detail">Agentic systems, LLM applications & AI engineering</span>
+              <span className="caption-detail">AI engineering, backend systems & voice AI</span>
             </div>
           </div>
         </div>

@@ -18,9 +18,125 @@ export interface Project {
         live: string;
     };
     hasImage: boolean;
+    status?: "implemented" | "prototype" | "in-progress";
+    statusNote?: string;
+    evidence?: string[];
+    limitations?: string[];
 }
 
 export const projects: Project[] = [
+    {
+        id: "p2p-agent",
+        title: "P2P Agent",
+        type: "AI Engineering / Financial Operations",
+        image: "/projects/p2p-agent/p2p-agent.svg",
+        tech: [
+            "Python",
+            "FastAPI",
+            "LangGraph",
+            "PostgreSQL",
+            "SQLAlchemy",
+            "PyMuPDF",
+            "Tesseract",
+            "OpenRouter",
+            "Langfuse",
+            "OpenTelemetry",
+            "Streamlit"
+        ],
+        desc: "A purchase-order-backed invoice exception workflow that separates document interpretation from deterministic financial matching and human review.",
+        story: {
+            problem: "Accounts-payable teams need to reconcile supplier invoices against purchase orders and goods receipts. The difficult cases are not simple data-entry tasks: invoice fields may be incomplete or extracted incorrectly, supplier records can be inconsistent, and a plausible-looking invoice must not bypass financial controls. An LLM should help interpret documents and gather evidence, but it should not decide whether money is paid.",
+            solution: "Built a modular FastAPI application with PostgreSQL-backed invoice, vendor, purchase-order and goods-receipt records. A PDF extraction module supports text extraction and optional OCR, while the current upload flow does not automatically invoke extraction; extracted fields are persisted through an explicit confirmation step. The workflow resolves supporting records through controlled tools, runs deterministic three-way matching with Decimal arithmetic, and persists an exception recommendation for human review. The system does not authorize or execute payments.",
+            architecture: [
+                "Document extraction module: PyMuPDF text extraction and optional Tesseract OCR fallback are available; upload-to-extraction automation is not yet complete, so extraction and field confirmation remain explicit steps.",
+                "Relational source of truth: PostgreSQL models invoices, vendors, purchase orders, goods receipts, agent runs, events and reviewer actions.",
+                "Workflow orchestration: LangGraph coordinates extraction, record retrieval, matching and recommendation steps while recording run state and events.",
+                "Deterministic matching: Python matching logic compares invoice, PO and GRN quantities and amounts using Decimal arithmetic and explicit tolerances.",
+                "Controlled investigation tools: The workflow retrieves vendor, PO, GRN, policy and supporting-evidence records through narrowly scoped application tools.",
+                "Human review boundary: Recommendations are persisted as pending review; reviewer acknowledgement or dispute is recorded separately from payment execution.",
+                "Evaluation and observability: A JSONL matching dataset and offline evaluator support repeatable checks; Langfuse and OpenTelemetry integrations are present but require provider-backed verification."
+            ],
+            technicalDeepDive: "## Keep probabilistic extraction away from financial decisions\n\nThe LLM-facing part of the workflow is allowed to interpret document content and help locate supporting records. It is not the authority for arithmetic or payment approval. Extracted values are converted into typed application data, then checked by deterministic Python logic.\n\n## Three-way matching with decimal arithmetic\n\nThe matching layer compares invoice line items with purchase-order and goods-receipt data. Monetary values use Python's `Decimal` type rather than binary floating point. This makes rounding behavior explicit and keeps the decision rules testable without an LLM in the loop.\n\n## Persist decisions as reviewable workflow state\n\nThe API persists agent-run state and events so a reviewer can inspect the recommendation and its supporting evidence. The current workflow ends at human review. It does not call a payment API or claim autonomous payment authorization.\n\n## Testing and current boundaries\n\nThe repository includes focused tests for matching, evaluation, LLM fallback and telemetry, plus a versioned JSONL matching fixture. The project documentation also identifies remaining work: authentication, fuller master-data workflows, durable checkpoint/resume, provider-backed investigation calls, complete telemetry verification and production deployment controls. Treat those as explicit follow-up work rather than completed capabilities.",
+            impact: "Demonstrates a safety-conscious financial workflow: document extraction is separated from deterministic reconciliation, supporting records are retrieved through controlled tools, and recommendations stop at a human approval boundary."
+        },
+        trendingKeywords: [
+            "Financial-Workflows",
+            "Deterministic-Evaluation",
+            "Human-in-the-Loop",
+            "LangGraph"
+        ],
+        links: {
+            github: "https://github.com/tanishapritha/p2p-agent",
+            live: "#"
+        },
+        hasImage: true,
+        status: "prototype",
+        statusNote: "Working engineering prototype. The repository documents core workflow and evaluation components, while also listing authentication, durable resume, provider-backed investigation and production controls as outstanding.",
+        evidence: [
+            "FastAPI application, PostgreSQL models and Alembic migrations are present.",
+            "Deterministic matching and offline evaluation modules have dedicated test files and a versioned JSONL fixture.",
+            "The workflow persists agent-run state/events and exposes reviewer acknowledgement and dispute operations."
+        ],
+        limitations: [
+            "No payment authorization or execution.",
+            "Authentication and production deployment controls are not complete.",
+            "Upload extraction is not automatically triggered; the current confirm endpoint persists extracted fields after vendor selection. Provider-backed traces and end-to-end deployment require verification."
+        ]
+    },
+    {
+        id: "finance-eval",
+        title: "Finance Eval",
+        type: "AI Evaluation / Financial Systems",
+        image: "/projects/finance-eval/finance-eval.svg",
+        tech: [
+            "Python",
+            "Pydantic",
+            "pytest",
+            "JSONL",
+            "Deterministic Ledger",
+            "CLI",
+            "GitHub Actions"
+        ],
+        desc: "A deterministic evaluation harness for financial agents that checks proposed accounting actions against ledger rules and expected closing balances.",
+        story: {
+            problem: "An AI agent can produce a plausible accounting explanation while proposing an incorrect journal entry. Asking the same model to grade its own answer does not provide an independent correctness check. Financial-agent evaluation needs explicit expected outcomes, a ledger with enforceable invariants and inspectable per-case results.",
+            solution: "Built a Python evaluation harness that separates an agent's proposed journal actions from a deterministic ledger verifier. Each case provides agent-visible facts, a chart of accounts, opening balances and private expected effects. The evaluator checks action-level correctness and replays accepted entries to compare closing balances. The initial benchmark slice contains nine synthetic month-end adjustment cases.",
+            architecture: [
+                "Fixture dataset: Versioned JSONL cases describe the task facts, chart of accounts, opening balances and expected accounting effects.",
+                "Agent boundary: Agents receive the public task view and return a typed proposal; gold annotations remain separate from the normal agent input.",
+                "Schema validation: Pydantic models validate datasets, proposals, journal entries and evaluation results.",
+                "Deterministic ledger: Integer minor units avoid floating-point money arithmetic; account membership, duplicate entry IDs and debit/credit equality are checked before posting.",
+                "Independent evaluator: The evaluator compares proposed accounting effects with expected effects and compares replayed closing balances with expected balances.",
+                "CLI and reports: Runs produce per-case JSONL results and aggregate reports suitable for inspection and CI.",
+                "Regression tests: pytest covers ledger invariants, dataset/evaluator behavior and CLI execution; GitHub Actions runs the repository checks."
+            ],
+            technicalDeepDive: "## The model proposes; the ledger verifies\n\nThe harness deliberately separates proposal generation from correctness evaluation. An agent returns structured journal-entry proposals. The evaluator does not ask the agent whether those entries are correct; it validates them against explicit rules and expected outcomes.\n\n## Integer minor units and ledger invariants\n\nAmounts are represented as integer minor units rather than binary floating-point values. Before an entry can affect balances, the ledger checks that accounts exist, entry identifiers are not duplicated and debits equal credits. Rejected entries contribute errors but do not mutate ledger balances.\n\n## Two independent correctness checks\n\nThe evaluator compares the proposed accounting effects with expected action effects, then replays accepted entries and compares the resulting closing balances with the expected balances. This catches cases where an action looks plausible but produces the wrong ledger state.\n\n## Honest benchmark boundaries\n\nThe initial dataset contains nine synthetic cases focused on a narrow month-end adjustment slice. The reference agent is an oracle-backed fixture used to validate the harness itself, not a meaningful model benchmark. The repository explicitly describes the project as an early prototype and does not claim production accounting competence, comprehensive GAAP/IFRS coverage or independent accounting review.",
+            impact: "Provides a reproducible foundation for testing financial-agent behavior without self-grading, with deterministic ledger checks, per-case artifacts and regression tests."
+        },
+        trendingKeywords: [
+            "AI-Evaluation",
+            "Financial-Agents",
+            "Deterministic-Verification",
+            "Regression-Testing"
+        ],
+        links: {
+            github: "https://github.com/tanishapritha/finance-eval",
+            live: "#"
+        },
+        hasImage: true,
+        status: "prototype",
+        statusNote: "Early research and engineering prototype. The included dataset is small and synthetic, and is intended to validate the evaluator mechanics rather than establish real-world accounting performance.",
+        evidence: [
+            "Nine synthetic month-end adjustment fixtures are included in the versioned JSONL dataset.",
+            "Deterministic ledger replay and independent action/balance comparisons are implemented.",
+            "pytest test modules and a GitHub Actions CI workflow are present."
+        ],
+        limitations: [
+            "Synthetic dataset is small and narrow in scope.",
+            "The reference agent is an oracle-backed test fixture, not a model benchmark result.",
+            "No independent accounting review or comprehensive GAAP/IFRS coverage is claimed."
+        ]
+    },
     {
         id: "real-estate-agent",
         title: "RealEstate AI Sales OS",
@@ -56,13 +172,13 @@ Follow-up and CRM were a false separation. "Send a follow-up email" and "update 
 
 The Supervisor was the most impactful change. Original design: every routing decision goes through an LLM call. In practice, 90%+ of transitions are deterministic—if qualification_score exists, go to recommendation; if customer_reply is empty, wait; if decision is ESCALATE, interrupt. Replaced with conditional edge predicates. LLM call only fires for genuinely ambiguous cases: "is this customer reply on-topic or should it go to human review?"
 
-**Cost impact:** ~40% reduction in LLM calls per workflow execution. **Latency impact:** Eliminated 3 unnecessary LLM round-trips on the critical path.
+The design keeps routine state-based transitions on deterministic conditional edges, avoiding an LLM call when the next step is already known. Actual call-count and latency improvements should be benchmarked before reporting a percentage.
 
 ## MCP Tool Protocol: Interface Segregation for AI Agents
 
 Agents don't import CRM client libraries or know about database schemas. They call tools through the Model Context Protocol—a JSON-RPC interface where each tool has a typed schema (name, description, input parameters, output type). The MCP client registry resolves tool names to server endpoints at runtime.
 
-**Why this matters for swapability:** The CRM server currently uses an in-memory store with PostgreSQL persistence. Replacing it with a Salesforce or HubSpot integration means implementing the same 10 tool signatures against a different backend. Zero agent code changes. Zero prompt changes. The agent's tool-calling behavior is defined by the schema, not the implementation.
+**Why this matters for swapability:** The CRM server currently uses an in-memory store with PostgreSQL persistence. Replacing the CRM backend would mean implementing the same tool contracts against a different service. The intended boundary keeps agent logic independent of vendor-specific integration code.
 
 **Why 2 servers, not 5:** Original design had CRM, Calendar, Messaging, Inventory, Knowledge as separate servers. CRM + Calendar + Messaging are one domain (managing the lead relationship)—splitting them created cross-server coordination problems for operations like "book a visit AND send a confirmation AND update CRM stage." Property + Knowledge are one domain (answering questions about properties)—a recommendation almost always needs both search results and FAQ context. Consolidating reduced inter-server calls from 3-4 per workflow step to 1.
 
@@ -102,7 +218,7 @@ Results are exposed in the Streamlit dashboard's Insights tab and linked to Lang
 
 **LangSmith integration:** LLM calls are traced with prompt/completion pairs, token counts, latency, and model used. Enables prompt debugging and cost attribution per agent.
 `,
-            impact: "A production-grade multi-agent system demonstrating stateful workflow orchestration with checkpoint persistence, MCP tool abstraction for integration decoupling, LLM reliability engineering (structured outputs, model fallback, guardrails), and automated evaluation—reducing per-workflow LLM calls by 40% through agent consolidation and deterministic routing."
+            impact: "A multi-agent workflow architecture exploring stateful orchestration, checkpoint persistence, MCP tool abstraction, structured outputs, model fallback, guardrails and automated evaluation. Deterministic routing keeps known transitions out of the model path."
         },
         trendingKeywords: ["LangGraph", "MCP-Protocol", "AI-Agents"],
         links: {
@@ -114,262 +230,113 @@ Results are exposed in the Streamlit dashboard's Insights tab and linked to Lang
     {
         id: "threadbase",
         title: "ThreadBase",
-        type: "AI Engineering / Content Infrastructure",
+        type: "Full-Stack Product / AI Content Workflow",
         image: "/projects/threadbase/threadbase.png",
-        tech: ["FastAPI", "PostgreSQL", "Redis", "Supabase", "Clerk"],
-        desc: "LLM-powered content scheduling platform with async job orchestration, idempotent scheduling, and full audit trail observability.",
+        tech: [
+            "Next.js",
+            "TypeScript",
+            "Clerk",
+            "Supabase",
+            "PostgreSQL",
+            "Drizzle ORM",
+            "Trigger.dev",
+            "OpenRouter",
+            "Resend"
+        ],
+        desc: "A social content workspace with AI-assisted formatting, authenticated workspaces, post and idea management, and scheduled email reminders.",
         story: {
-            problem: "Content teams struggle to maintain consistent social media presence across platforms. Manual scheduling is error-prone, lacks intelligent content generation, and offers no visibility into job lifecycle—leading to missed posts, duplicate work, and wasted engineering time.",
-            solution: "Built an LLM-powered content engine that generates and schedules social posts from user ideas and media. Exposed a REST API (draft, schedule, publish) with Clerk authentication and JWT-protected endpoints. Designed a Redis-backed job queue with FastAPI BackgroundTasks and Redis pub/sub for async scheduling—idempotency keys prevent duplicate jobs and TTL-based cache invalidation reduces redundant LLM calls by 60%.",
+            problem: "Creators need to move from a raw idea to platform-specific content, manage drafts and schedule follow-ups without losing track of what is ready. The product also needs to keep each user's posts, ideas and preferences isolated within their workspace.",
+            solution: "Built a Next.js App Router application with Clerk authentication, workspace-scoped API routes and Supabase-backed persistence. OpenRouter generates platform-specific drafts from raw ideas. Trigger.dev tasks handle scheduled workflows and Resend sends email reminders. The repository contains a scheduling task path, but the social-network publishing call is still a placeholder and is not presented as a completed integration.",
             architecture: [
-                "REST API: FastAPI endpoints for draft, schedule, publish with Clerk auth and JWT-protected access.",
-                "Job Queue: Redis-backed async queue with FastAPI BackgroundTasks and Redis pub/sub for reliable scheduling.",
-                "Idempotency Layer: Idempotency keys prevent duplicate job submissions; TTL-based cache reduces redundant LLM calls.",
-                "Audit Trail: Full job lifecycle tracking (enqueued, executing, delivered, failed) in PostgreSQL for complete observability.",
-                "Media Storage: Supabase handles file storage with signed URL access for secure media delivery."
+                "Application layer: Next.js App Router serves the dashboard, compose flows, post previews and server-side API routes.",
+                "Identity and tenancy: Clerk provides user identity; API routes resolve a workspace ID and scope post/idea reads and writes to that workspace.",
+                "Persistence: Supabase PostgreSQL stores users, workspaces, memberships, preferences, connected accounts, posts, schedules and ideas; Drizzle defines relational schema and migrations.",
+                "AI formatting: OpenRouter-backed routes transform a raw idea into platform-specific content and return structured JSON; preview generation includes an in-memory per-IP rate limit.",
+                "Scheduled workflows: Trigger.dev tasks process due posts and schedule email reminders; a periodic queue task scans scheduled records and enqueues work.",
+                "Notifications: Resend sends a scheduled-post reminder with a link to preview the content."
             ],
-            technicalDeepDive: `
-## The Async Scheduling Challenge
-
-Content scheduling demands reliability. If a job is submitted twice, or if the LLM generates duplicate content, the platform loses trust.
-
-![ThreadBase Overview](/projects/threadbase/threadbase.png)
-
-**Fix: Idempotency Keys**
-\`\`\`python
-async def schedule_post(user_id: str, content: dict, idempotency_key: str):
-    existing = await redis.get(f"idempotency:{idempotency_key}")
-    if existing:
-        return json.loads(existing)
-    
-    result = await process_and_queue(user_id, content)
-    # 24-hour TTL prevents key bloat while catching replays
-    await redis.setex(f"idempotency:{idempotency_key}", 86400, json.dumps(result))
-    return result
-\`\`\`
-
-Without idempotency, a client retry due to a network timeout could publish the same post twice. The key is derived from (user_id + content_hash + scheduled_time), making it deterministic across retries.
-
-## LLM Content Generation at Scale
-
-Calling an LLM for every post idea is expensive—both in latency and token cost. For similar ideas across platforms, responses are often cacheable.
-
-**Fix: Semantic Cache Invalidation**
-\`\`\`python
-def build_cache_key(idea: str, platform: str) -> str:
-    normalized = " ".join(idea.lower().split())
-    return f"llm:generated:{hashlib.sha256(f'{normalized}:{platform}'.encode()).hexdigest()}"
-
-@redis_cache(ttl=3600)
-async def generate_content(idea: str, platform: str, media_urls: list[str]) -> dict:
-    prompt = build_scheduling_prompt(idea, platform, media_urls)
-    return await call_llm(prompt)
-\`\`\`
-
-Hourly TTL means editorial updates propagate within a reasonable window while routine renders hit cache. For breaking content, explicit cache busting via the API clears the key immediately.
-
-![Scheduling Interface](/projects/threadbase/threadbase-scheduler.png)
-
-## Job Lifecycle Observability
-
-Without tracking, a missed post is invisible until a publisher notices. Every job transition must be queryable.
-
-**PostgreSQL Schema:**
-\`\`\`sql
-CREATE TABLE job_lifecycle (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id),
-    post_id UUID REFERENCES scheduled_posts(id),
-    status VARCHAR(20) NOT NULL CHECK (status IN ('enqueued', 'executing', 'delivered', 'failed')),
-    idempotency_key VARCHAR(64) UNIQUE NOT NULL,
-    metadata JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE INDEX idx_jobs_status ON job_lifecycle(status);
-CREATE INDEX idx_jobs_user ON job_lifecycle(user_id);
-CREATE INDEX idx_jobs_created ON job_lifecycle(created_at DESC);
-\`\`\`
-
-**Redis Pub/Sub for Real-Time Status:**
-\`\`\`python
-async def publish_job_update(job_id: str, status: str):
-    await redis.publish("job:updates", json.dumps({
-        "job_id": job_id,
-        "status": status,
-        "timestamp": datetime.utcnow().isoformat()
-    }))
-\`\`\`
-
-This powers real-time dashboards and webhook notifications without polling the database.
-
-## Media Delivery via Signed URLs
-
-Supabase RLS policies secure uploads at the bucket level. Signed URLs ensure only authorized users can access media, with configurable expiration.
-
-\`\`\`python
-def get_signed_url(bucket: str, path: str, expires_in: int = 3600):
-    return supabase.storage.from_(bucket).create_signed_url(path, expires_in)
-\`\`\`
-
-## Architecture Rationale
-
-**Redis over RabbitMQ:** For this use case, Redis provides a simpler operational profile—one fewer stateful service to manage—while delivering reliable pub/sub semantics. The idempotency layer doubles as a lightweight rate limiter and cache store.
-
-**PostgreSQL Audit Trail over Log-Based Observability:** Logs rotate and disappear. A structured job_lifecycle table survives deployments, supports analytics queries ("average time from enqueued to delivered"), and integrates with the application's existing ORM.
-
-**Clerk Auth:** JWT-protected endpoints with Clerk's session management. Portal-based user management eliminated the need to build auth from scratch, and webhook-based user sync keeps the local user table in sync with Clerk's directory.
-
-## Key Learnings
-
-1. **Idempotency is non-negotiable** for scheduling operations—network retries are inevitable
-2. **Cache invalidation strategy matters more** than the cache itself; TTL-based expiry with explicit busting strikes the right balance
-3. **Observable job lifecycles build trust**—every stakeholder can answer "did my post go out?"
-4. **Signed URL access prevents media leaks** without complex infrastructure
-5. **Redis for dual-purpose caching + queuing** reduces operational complexity without sacrificing reliability`,
-            impact: "A production-grade content scheduling platform achieving reliable job execution with complete lifecycle observability, efficient LLM cost management through semantic caching, and secure media delivery via signed URLs."
+            technicalDeepDive: "## Workspace isolation at the API boundary\n\nThe API resolves the authenticated Clerk user to a workspace ID before reading or mutating posts and ideas. Queries then filter by that workspace. This keeps the tenancy boundary in the server-side data access path instead of relying on the browser to submit a trusted workspace identifier.\n\n## Separate AI formatting from application state\n\nThe formatting route calls OpenRouter and asks for platform-specific JSON output. The application stores the raw idea and generated content separately, so a draft can be edited or scheduled without regenerating the original idea. The current route handles malformed JSON as an error; schema validation and provider retry behavior are useful follow-up hardening work.\n\n## Scheduling and notifications\n\nTrigger.dev is used for delayed email reminders and scheduled task execution. A periodic queue task checks scheduled posts and triggers the post task. The reminder task fetches the post and workspace owner, builds a preview link, and sends the email through Resend.\n\n## Important boundary: publishing is not complete\n\nThe current `schedulePost` task contains a placeholder social-platform request rather than a verified X or LinkedIn publishing integration. Therefore the project should be described as a content workspace with scheduling and reminder workflows, not as a fully automated social publishing platform.\n\n## Reliability work still needed\n\nThe preview rate limiter is an in-memory map, so it is process-local and not a distributed limit across server instances. The scheduled queue and delivery path also need verified idempotency, timezone and retry behavior, plus end-to-end tests against real provider integrations.",
+            impact: "Demonstrates a multi-tenant Next.js application with authenticated workspace boundaries, AI-assisted content generation, relational persistence and scheduled notification workflows. Automated social publishing remains unfinished."
         },
-        trendingKeywords: ["LLM-Caching", "Async-Queue", "Content-AI"],
+        trendingKeywords: [
+            "Multi-Tenant-SaaS",
+            "AI-Content-Generation",
+            "Scheduled-Workflows",
+            "Next.js"
+        ],
         links: {
             github: "https://github.com/tanishapritha/threadbase",
-            live: "#"
+            live: "https://threadbase.vercel.app/"
         },
-        hasImage: true
+        hasImage: true,
+        status: "in-progress",
+        statusNote: "The authenticated content workspace and scheduled reminder workflow are implemented. Actual X/LinkedIn publishing is not complete; the current publishing task still contains a placeholder endpoint.",
+        evidence: [
+            "Clerk identity and workspace-scoped API routes protect post and idea operations.",
+            "Supabase PostgreSQL and Drizzle define the product's workspace, post, idea and preference data.",
+            "OpenRouter-backed content formatting and Trigger.dev/Resend reminder workflows are present."
+        ],
+        limitations: [
+            "The social publishing call is a placeholder, not a verified platform integration.",
+            "The in-memory preview rate limiter is not distributed across server instances.",
+            "Retry, idempotency, timezone and end-to-end provider behavior need verification."
+        ]
     },
     {
         id: "company-legal-audit",
-        title: "AI Compliance Audit Engine",
-        type: "Multi-Agent AI / LegalTech",
+        title: "DPDP Audit Engine",
+        type: "AI Engineering / Privacy Compliance",
         image: "/projects/company-legal-audit/company-legal-audit.png",
-        tech: ["FastAPI", "PostgreSQL", "pgvector", "GPT-4", "Docker", "Next.js"],
-        desc: "Automating legal compliance audits for the Indian DPDP Act 2023 using a high-fidelity multi-agent AI system.",
+        tech: [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "pgvector",
+            "SQLAlchemy",
+            "PyMuPDF",
+            "OpenAI",
+            "Docker",
+            "Alembic"
+        ],
+        desc: "A privacy-policy audit prototype for the DPDP Act 2023, combining layout-aware PDF parsing, requirement-level retrieval and evidence-backed assessments.",
         story: {
-            problem: "Legal teams spend significant time manually auditing privacy policies for DPDP Act compliance. Inaccuracies in these audits carry substantial regulatory risks and potential penalties.",
-            solution: "Developed a 4-agent orchestration pipeline to automate requirement decomposition, semantic retrieval, and cross-validation. This system ensures high-accuracy citations and verification, moving from manual 60-hour audits to streamlined 2-minute processing.",
+            problem: "Reviewing long privacy policies against regulatory requirements is repetitive and difficult to audit. A useful review system needs to preserve document structure, connect each requirement to relevant source passages, and make it possible to inspect why a finding was produced. A fluent model response is not enough: each assessment needs a direct quote, page reference and a clear uncertainty state.",
+            solution: "Built a FastAPI application with authenticated policy uploads and owner-scoped report access. The agent-based path parses PDFs into section-aware chunks, indexes them in PostgreSQL with pgvector, selects requirements from a defined framework, retrieves supporting passages, and produces structured assessments with status, confidence, quote and page references. A verifier reviews the assessment, and the resulting report is stored as a frozen snapshot with SHA-256 evidence hashes and a snapshot fingerprint.",
             architecture: [
-                "PDF Processing: PyMuPDF extracts text with bounding boxes for precise citations.",
-                "Hybrid Search: pgvector (semantic) + BM25 (exact phrases) merged via RRF.",
-                "Async Orchestration: FastAPI parallelizes 38 LLM calls (190s → 5s).",
-                "Verification Layer: Validates every claim before delivery.",
-                "Audit Trail: SHA-256 fingerprints, reasoning chains, confidence scores.",
-                "Infrastructure: Dockerized Postgres+pgvector on EC2, Next.js on Vercel."
+                "Authenticated API: FastAPI endpoints handle PDF upload, audit status and report retrieval; policy queries are scoped to the authenticated owner.",
+                "Layout-aware parsing: PyMuPDF extracts positioned text blocks, detects likely section headings with heuristics, and carries page, section and bounding-box metadata into semantic chunks.",
+                "Vector and keyword retrieval: PostgreSQL/pgvector ranks semantic matches while a SQL ILIKE keyword signal contributes to the retrieval score; SQLite uses a simplified keyword fallback in tests.",
+                "Requirement planning: The planner selects requirement IDs from the framework records provided to it; returned IDs are filtered against the valid set before evaluation.",
+                "Assessment and verification: The reasoner emits structured statuses and must cite a direct quote or return UNKNOWN; a separate verifier is intended to downgrade unsupported assessments.",
+                "Audit trace and snapshot: Per-step timing and requirement traces are captured; evidence quotes and the frozen report receive SHA-256 hashes, with JSON/PDF export utilities."
             ],
-            technicalDeepDive: `
-## Sequential Processing Bottleneck
-
-First implementation: 38 requirements × 5s per LLM call = 190s. Unacceptable.
-
-**Fix: FastAPI Async**
-\`\`\`python
-async def evaluate_all(requirements):
-    tasks = [evaluate_single(req) for req in requirements]
-    return await asyncio.gather(*tasks, return_exceptions=True)
-\`\`\`
-
-38x speedup. But now 38 API calls fail simultaneously.
-
-## LLM Reliability
-
-OpenAI has rate limits, timeouts, malformed JSON. Needed defensive engineering.
-
-**Fix: Retry + Defensive Parsing**
-\`\`\`python
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
-async def call_llm(prompt: str) -> dict:
-    try:
-        response = await openai_client.chat.completions.create(...)
-        return parse_llm_response(response.content)
-    except OpenAIError:
-        return {"status": "UNKNOWN", "reasoning": "LLM unavailable"}
-\`\`\`
-
-GPT-4 sometimes wraps JSON in markdown fences:
-\`\`\`python
-def parse_llm_response(raw: str) -> dict:
-    clean = raw.strip()
-    if clean.startswith("\`\`\`"):
-        clean = clean.split("\`\`\`")[1]
-        if clean.startswith("json"):
-            clean = clean[4:]
-    return json.loads(clean)
-\`\`\`
-
-## Vector Search Misses Legal Phrases
-
-Pure semantic search fails. Policy says "we protect data" (similar to "encryption") but doesn't mention encryption. That's non-compliant.
-
-**Fix: Hybrid Search**
-\`\`\`python
-def hybrid_search(query: str, top_k: int = 10):
-    vector_results = vector_search(query, top_k)  # pgvector
-    bm25_results = bm25_search(query, top_k)      # exact phrases
-    return reciprocal_rank_fusion(vector_results, bm25_results)
-\`\`\`
-
-Catches both concepts and exact terminology.
-
-## Database Design for Court
-
-Every audit must be defensible. Immutable logs, precise citations.
-
-**Schema:**
-\`\`\`sql
-CREATE TABLE document_chunks (
-    id UUID PRIMARY KEY,
-    document_id UUID REFERENCES documents(id),
-    text TEXT NOT NULL,
-    page_number INTEGER,
-    bbox JSONB,  -- {x0, y0, x1, y1}
-    embedding vector(1536),
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE INDEX idx_embeddings_cosine 
-ON document_chunks 
-USING ivfflat (embedding vector_cosine_ops)
-WITH (lists = 100);
-\`\`\`
-
-\`bbox\` enables citations like "Page 7, Section 3.2, (120, 450)".
-
-## Testing Against Production
-
-Tests passed locally with SQLite. Crashed in production—pgvector's \`Vector(1536)\` doesn't exist in SQLite.
-
-**Fix:** GitHub Actions with real Postgres container.
-
-## Multi-Agent Design
-
-**PLANNER**: Breaks DPDP Act into atomic tasks  
-**RETRIEVER**: Hybrid search for relevant clauses  
-**REASONER**: Evaluates compliance per requirement  
-**VERIFIER**: Catches hallucinations before delivery  
-
-Each agent is testable, upgradeable, observable.
-
-**pgvector over Pinecone:** For 10K docs: $0 cost, <5ms latency, full data control.
-
-**Docker Compose:** \`docker-compose up\` starts Postgres+pgvector, runs migrations, seeds DPDP framework, starts API.
-
-## Learnings
-
-1. Async is non-negotiable for LLM orchestration
-2. Hybrid search > pure vector for legal text
-3. Verification layers reduce hallucinations
-4. Test against production stack (SQLite lies)
-5. Immutable audit logs for regulated industries
-
-Production AI is 20% prompts, 80% systems engineering.
-            `,
-            impact: "A regulator-ready audit system providing verified compliance tracking and high-fidelity reporting for digital privacy laws."
+            technicalDeepDive: "## Preserve document structure before retrieval\n\nThe PDF processor reads positioned text blocks with PyMuPDF, sorts them by page position, detects likely section headings using simple patterns, and carries the current section context into chunks. Each chunk retains page and bounding-box metadata so the report can point back to the source document instead of returning a detached paragraph.\n\n## Retrieval is vector search plus a simple keyword signal\n\nThe PostgreSQL path generates an embedding and ranks chunks using pgvector distance. It adds a SQL `ILIKE` keyword-match score before selecting the top results. The SQLite test path uses a lightweight keyword fallback. This is not BM25 or reciprocal-rank fusion, so the portfolio describes the implementation as vector-plus-keyword retrieval rather than claiming a more advanced ranking algorithm.\n\n## Structured assessments with explicit uncertainty\n\nThe planner can only select requirement IDs supplied by the framework. The reasoner returns a structured status, confidence, direct evidence quote and page numbers. Its prompt requires UNKNOWN when the retrieved evidence is insufficient. The orchestrator filters planner output against valid IDs and records requirement-level traces.\n\n## Audit snapshots and evidence integrity\n\nThe snapshotter hashes each evidence quote with SHA-256 and computes a fingerprint for the serialized snapshot. The report includes framework metadata, requirement assessments and an execution trace. This creates an integrity check for stored evidence, but it should not be described as a tamper-proof external ledger.\n\n## Known reliability issue to fix\n\nThe verifier is designed to downgrade unsupported assessments, never upgrade them. However, its current exception handler returns the original assessment as approved when verification fails. That is fail-open behavior, not a fail-closed safety gate. It is explicitly listed as a hardening item and should be corrected before relying on the verifier as a compliance control.\n\n## Scope\n\nThe repository contains authenticated API routes, PDF ingestion, framework data, agent orchestration, report export and tests for audit flow, authorization, corner cases and layout transparency. The project is a technical prototype, not legal advice or a comprehensive legal compliance certification.",
+            impact: "A traceable privacy-audit prototype that connects requirement-level assessments to source passages, preserves page and layout context, and records evidence hashes and execution traces."
         },
-        trendingKeywords: ["Multi-Agent-AI", "LLMOps", "Async-Python"],
+        trendingKeywords: [
+            "DPDP-Act",
+            "Document-Intelligence",
+            "Hybrid-Retrieval",
+            "Evidence-Provenance"
+        ],
         links: {
-            github: "https://github.com/tanishapritha/company-legal-audit",
-            live: "https://company-legal-audit.vercel.app"
+            github: "https://github.com/tanishapritha/dpdp-audit",
+            live: "https://company-legal-audit.vercel.app/"
         },
-        hasImage: true
+        hasImage: true,
+        status: "prototype",
+        statusNote: "Functional prototype with authenticated upload/report flows and an agent-based assessment path. The verifier's current exception fallback is fail-open, so results must remain human-reviewed and must not be presented as automated legal determinations.",
+        evidence: [
+            "Authenticated API routes scope policy status and reports to the owning user.",
+            "PDF parsing preserves page, section and bounding-box metadata.",
+            "Retrieval combines pgvector similarity with a SQL ILIKE keyword score.",
+            "The snapshotter hashes evidence quotes and a serialized report fingerprint; test modules cover audit flow, authorization, corner cases and layout handling."
+        ],
+        limitations: [
+            "Verifier exceptions currently approve the original assessment unchanged; fail-closed behavior is a required fix.",
+            "Keyword retrieval is a simple ILIKE score, not BM25 or reciprocal-rank fusion.",
+            "The supported requirement set is limited; outputs require human review and are not legal advice."
+        ]
     },
     {
         id: "spec-os",
@@ -377,7 +344,7 @@ Production AI is 20% prompts, 80% systems engineering.
         type: "AI Infrastructure / DevTools",
         image: "/projects/spec-os/spec-os.png",
         tech: ["Next.js 15", "FastAPI", "Groq", "Llama 3.3", "SQLite", "GitHub API"],
-        desc: "A development platform that synchronizes architectural specifications with production code through automated GitHub integration.",
+        desc: "A spec-driven developer tool that scans repositories, generates architecture scaffolding and connects project specifications with GitHub workflows.",
         story: {
             problem: "Software development often faces a disconnect between architectural design and implementation. Maintaining a consistent 'source of truth' becomes difficult as the codebase evolves, leading to architectural drift.",
             solution: "Developed a 'Living Spec' workspace where architecture remains the primary interface. SpecOS utilizes AI to generate boilerplate and database schemas directly into GitHub, maintaining a synchronized blueprint within the repository.",
@@ -441,7 +408,7 @@ To ensure a responsive user experience, generation times must be minimal.
         type: "Backend / AI Engineering",
         image: "/projects/inbound-lead-engine/inbound-lead-engine.png",
         tech: ["FastAPI", "Redis", "PostgreSQL", "OpenRouter", "React", "Docker"],
-        desc: "Production-grade async lead processing with AI intent inference and SLA enforcement.",
+        desc: "Asynchronous lead ingestion and tracking with CSV normalization, deduplication, AI intent inference and retry-aware delivery simulation.",
         story: {
             problem: "High-volume lead ingestion creates bottlenecks. Needed a system resilient to AI failures and delivery issues without human intervention.",
             solution: "Built async engine with FastAPI + Redis. Heavy tasks (AI inference, delivery) run in background workers. Strict deduplication via SHA256. Real-time SLA enforcement (5-min gates).",
@@ -462,7 +429,7 @@ Automated lead ingestion and intent analysis system designed for scalability and
 ### Reliability Layer
 Core challenge: AI reliability. Implemented 'Guarded AI' pattern—pydantic-validated JSON responses with 'general inquiry' fallback. If AI doesn't respond or API is down, system doesn't break. Lead keeps moving.
             `,
-            impact: "Full-stack containerized environment. Zero ingestion wait-time. Automated state escalation for hard failures."
+            impact: "Containerized full-stack lead intake pipeline with asynchronous processing and explicit state escalation for hard failures."
         },
         trendingKeywords: ["LLMOps", "System-Design", "Audit-Safe"],
         links: {
@@ -480,7 +447,7 @@ Core challenge: AI reliability. Implemented 'Guarded AI' pattern—pydantic-vali
         desc: "An all-offline document intelligence system with OCR support and semantic retrieval for sensitive data sovereignty.",
         story: {
             problem: "Sending sensitive data to cloud LLMs is a legal bottleneck for regulated industries (GDPR, HIPAA). Cloud processing is expensive at scale and introduces network latency that breaks real-time workflows.",
-            solution: "Built an end-to-end RAG pipeline that stays 100% offline. Combines ChromaDB for vector search with Ollama for local model orchestration. Handles text, complex PDFs, and scanned images via Tesseract OCR.",
+            solution: "Built a local-first RAG pipeline using ChromaDB for vector search and Ollama for local model orchestration. It handles text, PDFs and scanned images through a Tesseract OCR path.",
             architecture: [
                 "Logic Layer: FastAPI backbone for high-performance async API endpoints.",
                 "Vector Engine: ChromaDB for local embedding storage and semantic search.",
@@ -550,7 +517,7 @@ collection = client.get_or_create_collection(name="local_knowledge_base")
 2. **Preprocessing is 80% of RAG**: Better chunking and OCR beats a better LLM every time.
 3. **Quantization is Essential**: Running local models requires aggressive weight optimization to stay within VRAM limits.
             `,
-            impact: "Zero cloud dependencies. 100% privacy compliance. Significant cost reduction by eliminating token-based pricing for high-volume internal document analysis."
+            impact: "Designed for local document processing and retrieval without requiring hosted vector search or hosted LLM inference in the core workflow. This reduces external data transfer, but is not a certification of privacy compliance."
         },
         trendingKeywords: ["Local-LLM", "Privacy-AI", "ChromaDB"],
         links: {
@@ -614,7 +581,7 @@ Validated the model against 'Happy Path' deliveries—identifying customers who 
         type: "GenAI / Productivity",
         image: "/projects/meet-me/meet-me.png",
         tech: ["Next.js 14", "Gemini", "Deepgram", "Dexie.js", "Framer Motion"],
-        desc: "Enterprise meeting intelligence with real-time transcription and local-first privacy-centric RAG.",
+        desc: "A local-first meeting intelligence prototype combining transcription, meeting context extraction and document-grounded retrieval.",
         story: {
             problem: "Meetings are data-rich but forgetful. Standard tools are slow, expensive, raise privacy concerns by sending company assets to cloud for vectorization.",
             solution: "Built 'Local-First' intelligence hub. Transcribes via Deepgram Nova-2 in real-time. Grounds text against personal docs using vector search running entirely in browser.",
@@ -658,43 +625,16 @@ By monitoring transcription streams, the system proactively fetches documents re
                 "Hybrid Retrieval: Semantic Dense Search + BM25 Keyword Search.",
                 "Abstention Gate: Multi-metric evaluation (variance, coverage) blocks weak answers.",
                 "Faithfulness Loop: Post-generation claim verification against docs.",
-                "Metadata-Rich Chunking: clause_id + source hierarchy for 100% traceability.",
+                "Metadata-rich chunking: clause IDs and source hierarchy are retained for traceability.",
                 "Audit Persistence: Immutable logging of queries, confidence, grounding nodes."
             ],
             technicalDeepDive: "Breakthrough: deterministic refusal. Custom Confidence Scorer factors retriever agreement + term coverage. 1.0 faithfulness + HIGH confidence = delivery. Otherwise, graceful abstention.",
-            impact: "Regulator-ready engine prioritizing factual grounding. 100% faithfulness in validation suites."
+            impact: "Failure-aware GST compliance RAG prototype that prioritizes source-grounded answers and can return UNKNOWN when available evidence is insufficient."
         },
         trendingKeywords: ["Advanced-RAG", "Hallucination-Proof", "FinTech"],
         links: {
             github: "https://github.com/tanishapritha/invoice-compliance",
             live: "https://invoice-compliance-frontend.vercel.app/"
-        },
-        hasImage: true
-    },
-    {
-        id: "forge",
-        title: "Forge — Coding Agent Runtime",
-        type: "AI Infrastructure / Developer Tools",
-        image: "/projects/forge/forge.svg",
-        tech: ["Python", "FastAPI", "SQLite", "Next.js", "Git", "Agent Runtime"],
-        desc: "Persistent runtime for reliable AI coding agents with controlled tool execution, workspace policies, persistent state, verification, and execution trajectories.",
-        story: {
-            problem: "Coding agents need more than a model and a prompt. They need repository context, controlled access to tools, execution limits, persistent state, and a way to verify whether their changes actually work.",
-            solution: "Built Forge as a runtime underneath coding agents. The execution loop connects task context, model decisions, filesystem/shell/git/test tools, code changes, verification, and persistent trajectories while enforcing workspace and command policies.",
-            architecture: [
-                "Agent Runtime: Coordinates multi-step coding tasks from context retrieval through tool execution and verification.",
-                "Tool Registry + Policy Engine: Exposes filesystem, shell, git, test, and memory tools with workspace and command controls.",
-                "Persistent State: Stores repository-scoped memory in SQLite plus run state, events, and retrieved context.",
-                "Verification: Independently checks git diffs and test results rather than trusting the model's final response.",
-                "API + UI: FastAPI runtime with a Next.js interface for observing live execution trajectories."
-            ],
-            technicalDeepDive: "The runtime enforces command timeouts and iteration limits, persists each run under a reproducible run directory, and keeps a trajectory of agent actions and results. Cloud foundations include GitHub OAuth, GitHub App installation support, Neon/Postgres persistence, repository discovery, and per-task Git workspaces.",
-            impact: "A working foundation for reliable coding-agent execution, with explicit boundaries around tools, state, verification, and long-running agent tasks."
-        },
-        trendingKeywords: ["Agent-Runtime", "AI-Coding", "Developer-Tools"],
-        links: {
-            github: "https://github.com/tanishapritha/coding-harness",
-            live: "#"
         },
         hasImage: true
     },

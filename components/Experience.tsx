@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 
 const Experience = () => {
   return (
@@ -14,41 +14,17 @@ const Experience = () => {
               <div className="role-info">
                 <h4 className="role-title">AI Engineering Intern</h4>
                 <div className="company-info subtle">
-                  <span className="company">Nextlite</span>
+                  <span className="company">NextLite</span>
                   <span className="separator">•</span>
                   <span className="location"><MapPin size={14} /> Remote</span>
                 </div>
               </div>
-              <div className="exp-meta mono subtle"><Calendar size={14} /> 2026 – Present</div>
+              <div className="exp-meta mono subtle"><Calendar size={14} /> Sep 2026 – Present</div>
             </div>
             <ul className="exp-points">
-              <li>Working with the team building Vanify, a voice AI receptionist for businesses.</li>
-              <li>Contributing across conversational AI, LLM workflows, business context, APIs, and backend systems.</li>
-              <li>Prototyping and integrating AI workflows with a focus on reliable behavior and practical business use cases.</li>
-            </ul>
-          </div>
-
-          <div className="ent-card experience-card">
-            <div className="exp-header">
-              <div className="role-info">
-                <h4 className="role-title">AI Engineer Intern</h4>
-                <div className="company-info subtle">
-                  <span className="company">AptlyHired (Startup)</span>
-                  <span className="separator">•</span>
-                  <span className="location"><MapPin size={14} /> Remote, New Delhi</span>
-                </div>
-              </div>
-              <div className="exp-meta mono subtle">
-                <Calendar size={14} /> Nov 2025 – Dec 2025
-              </div>
-            </div>
-
-            <ul className="exp-points">
-              <li>Developed multi-format document ingestion (PDF, DOCX, TXT, PNG, JPG) using PaddleOCR and custom parsing pipelines.</li>
-              <li>Built an end-to-end RAG system with advanced chunking strategies, metadata filtering, and optimized vector retrieval.</li>
-              <li>Engineered a "Chat with your Data" workflow, enabling secure user-uploaded document querying.</li>
-              <li>Improved retrieval accuracy by implementing noise filtering and specific prompt engineering techniques.</li>
-              <li>Integrated the RAG backend into a functional React web UI for internal testing and validation.</li>
+              <li>Contributing to Vanify, a team-built voice AI receptionist and onboarding platform for clinics and service businesses.</li>
+              <li>Building and integrating conversational workflows, backend APIs, business context, and service integrations.</li>
+              <li>Working across implementation, debugging, deployment support, and product demonstrations; scope reflects individual contributions rather than ownership of the full platform.</li>
             </ul>
           </div>
         </div>

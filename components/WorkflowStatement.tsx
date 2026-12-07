@@ -1,30 +1,30 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, FileSpreadsheet, Database, MessageSquare, Mail, Terminal, Layers } from 'lucide-react';
+import { ArrowRight, FileSpreadsheet, Database, MessageSquare, Mail, Terminal, Layers } from 'lucide-react';
 
 export default function WorkflowStatement() {
   const tools = [
-    { name: "Excel & Sheets", icon: FileSpreadsheet },
-    { name: "Notion & Docs", icon: Layers },
-    { name: "CRMs & Pipelines", icon: Database },
-    { name: "WhatsApp & Slack", icon: MessageSquare },
-    { name: "Email Inboxes", icon: Mail },
-    { name: "APIs & Webhooks", icon: Terminal }
+    { name: "PostgreSQL data models", icon: Database },
+    { name: "REST APIs & auth", icon: Layers },
+    { name: "Background workers", icon: FileSpreadsheet },
+    { name: "Voice & model providers", icon: MessageSquare },
+    { name: "Evaluation suites", icon: Mail },
+    { name: "Tracing & structured logs", icon: Terminal }
   ];
 
   return (
     <section className="section-pad workflow-statement-section">
       <div className="container">
         <div className="workflow-statement-box">
-          <span className="section-kicker">Systems Integration</span>
+          <span className="section-kicker">Engineering approach</span>
           
           <h2 className="statement-title serif-display">
-            AI systems work best when they fit the software around them. <span className="serif-italic accent-text">Integrate, don&apos;t isolate.</span>
+            A model is one component, not the product. <span className="serif-italic accent-text">Engineer the system around it.</span>
           </h2>
           
           <p className="statement-desc">
-            I build AI workflows around existing APIs, databases, messaging systems, webhooks, and operational tools instead of treating the model as the whole product.
+            The hard parts often live outside the prompt: API boundaries, data integrity, asynchronous work, provider failures, evaluation and observability.
           </p>
 
           {/* Visual Tool Chips Row */}
@@ -41,8 +41,8 @@ export default function WorkflowStatement() {
           </div>
 
           <div className="statement-cta-wrap">
-            <Link href="/solutions/integrations" className="btn btn-outline">
-              <span>See my work</span>
+            <Link href="/work" className="btn btn-outline">
+              <span>Explore engineering work</span>
               <ArrowRight size={15} />
             </Link>
           </div>
