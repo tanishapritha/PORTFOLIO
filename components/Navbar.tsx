@@ -8,7 +8,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { label: "Solutions", href: "/#capabilities" },
+    { label: "Engineering", href: "/#capabilities" },
     { label: "Work", href: "/work" },
     { label: "About", href: "/about" }
   ];
@@ -38,7 +38,7 @@ export default function Navbar() {
           </div>
 
           <Link href="/contact" className="btn btn-accent btn-nav">
-            <span>Let&apos;s Talk</span>
+            <span>Contact</span>
           </Link>
 
           {/* Mobile menu button */}
@@ -79,7 +79,7 @@ export default function Navbar() {
               style={{ width: '100%' }}
               onClick={() => setMobileOpen(false)}
             >
-              Tell Me What You&apos;re Building
+              Get in touch
             </Link>
           </div>
         </div>
