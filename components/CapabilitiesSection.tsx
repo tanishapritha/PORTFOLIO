@@ -26,9 +26,9 @@ const capabilityData: CapabilityItem[] = [
       "Stateful multi-step workflows",
       "Conditional routing and workflow state",
       "Human approval before consequential actions",
-      "Tool calling (MCP & internal APIs)",
+      "Typed tool contracts and input validation",
       "Checkpointing and persisted run history",
-      "RAG document grounding",
+      "Source-grounded responses with supporting evidence",
       "Human-in-the-loop escalation"
     ]
   },
@@ -41,11 +41,11 @@ const capabilityData: CapabilityItem[] = [
     icon: LayoutGrid,
     canBuild: [
       "React and TypeScript application interfaces",
-      "Internal operations portals & admin systems",
-      "Client portals for document upload & review",
-      "Dashboards & operational analytics",
+      "Authenticated dashboards and admin workflows",
+      "Document upload and review interfaces",
+      "Session and workflow dashboards",
       "Authenticated user and session flows",
-      "Secure authentication & team permissions",
+      "JWT verification and resource ownership checks",
       "Database-backed application architectures"
     ]
   },
@@ -75,11 +75,11 @@ const capabilityData: CapabilityItem[] = [
     icon: Zap,
     canBuild: [
       "Deterministic evaluators and benchmark fixtures",
-      "Automated data processing & OCR parsing",
+      "Document parsing and OCR fallback",
       "Unit, integration and regression tests",
-      "Scheduled background jobs & sync workers",
+      "Background jobs and worker processes",
       "Timeouts, retries and provider fallbacks",
-      "Back-office document & invoice automation",
+      "Invoice and document workflow automation",
       "Deduplication & idempotency layers"
     ]
   },
@@ -112,7 +112,7 @@ const capabilityData: CapabilityItem[] = [
       "Authentication and ownership boundaries",
       "Webhook and event-driven integrations",
       "Voice, transcription and text-to-speech providers",
-      "Email ingestion & notification dispatchers",
+      "Provider callbacks and webhook handling",
       "Custom REST APIs & webhook listeners",
       "Schema migrations and data contracts"
     ]
@@ -137,10 +137,10 @@ export default function CapabilitiesSection() {
         <div className="section-header-editorial">
           <span className="section-kicker">Engineering Focus</span>
           <h2 className="section-heading-large">
-            What I build
+            Engineering areas
           </h2>
           <p className="section-description">
-            Pick a problem. See what I can build around it.
+            Areas represented in my projects and current engineering work.
           </p>
         </div>
 
@@ -179,7 +179,7 @@ export default function CapabilitiesSection() {
                     <ActiveIcon size={26} />
                   </div>
                   <div>
-                    <span className="detail-num-tag mono">{activeCap.num} // CAPABILITY</span>
+                    <span className="detail-num-tag mono">{activeCap.num} // ENGINEERING AREA</span>
                     <h3 className="detail-title serif-display">{activeCap.title}</h3>
                   </div>
                 </div>
@@ -190,7 +190,7 @@ export default function CapabilitiesSection() {
 
               {/* What I can build list */}
               <div className="detail-build-scope">
-                <span className="scope-kicker mono">WHAT I CAN BUILD:</span>
+                <span className="scope-kicker mono">TECHNICAL AREAS:</span>
                 <div className="scope-items-grid">
                   {activeCap.canBuild.map((bullet, bIdx) => (
                     <div key={bIdx} className="scope-bullet-item">
@@ -203,13 +203,13 @@ export default function CapabilitiesSection() {
 
               {/* CTA Row */}
               <div className="detail-cta-row">
-                <Link href={`/solutions/${activeCap.slug}`} className="btn btn-accent">
-                  <span>Explore {activeCap.title}</span>
+                <Link href="/work" className="btn btn-accent">
+                  <span>See related projects</span>
                   <ArrowRight size={15} />
                 </Link>
 
-                <Link href={`/contact?problem=${encodeURIComponent(activeCap.title)}`} className="btn btn-outline">
-                  <span>Talk about this build</span>
+                <Link href="/contact" className="btn btn-outline">
+                  <span>Get in touch</span>
                 </Link>
               </div>
             </div>
@@ -255,8 +255,8 @@ export default function CapabilitiesSection() {
                     </div>
 
                     <div className="acc-actions-stack">
-                      <Link href={`/solutions/${item.slug}`} className="btn btn-accent" style={{ width: '100%' }}>
-                        <span>Explore {item.title}</span>
+                      <Link href="/work" className="btn btn-accent" style={{ width: '100%' }}>
+                        <span>See related projects</span>
                         <ArrowRight size={15} />
                       </Link>
                     </div>
