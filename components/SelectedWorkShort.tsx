@@ -9,9 +9,9 @@ import { interviewShala } from '@/app/data/interview-shala';
 export default function SelectedWorkShort() {
   const p2p = projects.find(p => p.id === 'p2p-agent')!;
   const financeEval = projects.find(p => p.id === 'finance-eval')!;
-  const threadbase = projects.find(p => p.id === 'threadbase')!;
+  const dpdpAudit = projects.find(p => p.id === 'company-legal-audit')!;
 
-  const showcase = [p2p, interviewShala, financeEval, threadbase].filter(Boolean);
+  const showcase = [p2p, interviewShala, financeEval, dpdpAudit].filter(Boolean);
 
   return (
     <section id="work" className="section-pad section-dark selected-work-short-section">
