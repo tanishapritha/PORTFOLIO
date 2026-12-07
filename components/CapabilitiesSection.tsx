@@ -245,7 +245,7 @@ export default function CapabilitiesSection() {
                     <p className="acc-tagline">{item.tagline}</p>
 
                     <div className="acc-scope-list">
-                      <span className="acc-scope-label mono">WHAT I CAN BUILD:</span>
+                      <span className="acc-scope-label mono">TECHNICAL AREAS:</span>
                       {item.canBuild.map((bullet, bIdx) => (
                         <div key={bIdx} className="acc-bullet-row">
                           <span className="acc-bullet-dot">✦</span>
