@@ -344,7 +344,7 @@ Results are exposed in the Streamlit dashboard's Insights tab and linked to Lang
         type: "AI Infrastructure / DevTools",
         image: "/projects/spec-os/spec-os.png",
         tech: ["Next.js 15", "FastAPI", "Groq", "Llama 3.3", "SQLite", "GitHub API"],
-        desc: "A development platform that synchronizes architectural specifications with production code through automated GitHub integration.",
+        desc: "A spec-driven developer tool that scans repositories, generates architecture scaffolding and connects project specifications with GitHub workflows.",
         story: {
             problem: "Software development often faces a disconnect between architectural design and implementation. Maintaining a consistent 'source of truth' becomes difficult as the codebase evolves, leading to architectural drift.",
             solution: "Developed a 'Living Spec' workspace where architecture remains the primary interface. SpecOS utilizes AI to generate boilerplate and database schemas directly into GitHub, maintaining a synchronized blueprint within the repository.",
@@ -408,7 +408,7 @@ To ensure a responsive user experience, generation times must be minimal.
         type: "Backend / AI Engineering",
         image: "/projects/inbound-lead-engine/inbound-lead-engine.png",
         tech: ["FastAPI", "Redis", "PostgreSQL", "OpenRouter", "React", "Docker"],
-        desc: "Production-grade async lead processing with AI intent inference and SLA enforcement.",
+        desc: "Asynchronous lead ingestion and tracking with CSV normalization, deduplication, AI intent inference and retry-aware delivery simulation.",
         story: {
             problem: "High-volume lead ingestion creates bottlenecks. Needed a system resilient to AI failures and delivery issues without human intervention.",
             solution: "Built async engine with FastAPI + Redis. Heavy tasks (AI inference, delivery) run in background workers. Strict deduplication via SHA256. Real-time SLA enforcement (5-min gates).",
@@ -581,7 +581,7 @@ Validated the model against 'Happy Path' deliveries—identifying customers who 
         type: "GenAI / Productivity",
         image: "/projects/meet-me/meet-me.png",
         tech: ["Next.js 14", "Gemini", "Deepgram", "Dexie.js", "Framer Motion"],
-        desc: "Enterprise meeting intelligence with real-time transcription and local-first privacy-centric RAG.",
+        desc: "A local-first meeting intelligence prototype combining transcription, meeting context extraction and document-grounded retrieval.",
         story: {
             problem: "Meetings are data-rich but forgetful. Standard tools are slow, expensive, raise privacy concerns by sending company assets to cloud for vectorization.",
             solution: "Built 'Local-First' intelligence hub. Transcribes via Deepgram Nova-2 in real-time. Grounds text against personal docs using vector search running entirely in browser.",
