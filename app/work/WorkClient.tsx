@@ -8,7 +8,6 @@ import {
   Github, 
   ExternalLink, 
   Search,
-  MessageSquare
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -189,11 +188,11 @@ export default function WorkClient({ projects }: Props) {
                         </Link>
 
                         <Link 
-                          href={`/contact?problem=Build something similar to ${encodeURIComponent(proj.title)}`}
+                          href={`/contact?problem=Discuss ${encodeURIComponent(proj.title)}`}
                           className="btn-similar-tag"
                         >
                           <MessageSquare size={13} />
-                          <span>Build similar</span>
+                          <span>Discuss this work</span>
                         </Link>
                       </div>
                     </div>
