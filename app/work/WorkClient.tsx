@@ -28,6 +28,7 @@ export default function WorkClient({ projects }: Props) {
     { id: 'rag', label: 'RAG & Knowledge AI' },
     { id: 'async', label: 'Async Pipelines' },
     { id: 'devtools', label: 'DevTools & Web Apps' },
+    { id: 'evaluation', label: 'Evaluation & Testing' },
     { id: 'ml', label: 'Machine Learning' }
   ];
 
@@ -44,6 +45,7 @@ export default function WorkClient({ projects }: Props) {
     if (filter === 'rag') return proj.type.toLowerCase().includes('rag') || proj.id.includes('rag') || proj.id.includes('compliance') || proj.id.includes('meet-me');
     if (filter === 'async') return proj.type.toLowerCase().includes('backend') || proj.tech.includes('Redis') || proj.id.includes('lead') || proj.id.includes('threadbase');
     if (filter === 'devtools') return proj.type.toLowerCase().includes('devtools') || proj.tech.includes('Next.js') || proj.id.includes('spec-os');
+    if (filter === 'evaluation') return proj.id === 'finance-eval' || proj.type.toLowerCase().includes('evaluation') || proj.type.toLowerCase().includes('benchmark');
     if (filter === 'ml') return proj.type.toLowerCase().includes('ml') || proj.id.includes('return-risk');
     return true;
   });
@@ -122,6 +124,11 @@ export default function WorkClient({ projects }: Props) {
                     <div className="card-info-area">
                       <div className="card-top-row">
                         <span className="card-cat mono">{proj.type}</span>
+                        {proj.status && (
+                          <span className={`project-status-tag project-status-${proj.status}`}>
+                            {proj.status === "implemented" ? "Implemented" : proj.status === "in-progress" ? "In progress" : "Prototype"}
+                          </span>
+                        )}
                         <div className="card-external-links">
                           {proj.links.github && (
                             <a 
@@ -344,6 +351,36 @@ export default function WorkClient({ projects }: Props) {
           display: flex;
           flex-direction: column;
           flex-grow: 1;
+        }
+
+        .project-status-tag {
+          display: inline-flex;
+          align-items: center;
+          border: 1px solid var(--border-light);
+          border-radius: 999px;
+          padding: 0.2rem 0.55rem;
+          font-size: 0.68rem;
+          font-weight: 700;
+          color: var(--text-secondary);
+          white-space: nowrap;
+        }
+
+        .project-status-prototype {
+          background: #fff7ed;
+          border-color: #fed7aa;
+          color: #9a3412;
+        }
+
+        .project-status-in-progress {
+          background: #eff6ff;
+          border-color: #bfdbfe;
+          color: #1d4ed8;
+        }
+
+        .project-status-implemented {
+          background: #f0fdf4;
+          border-color: #bbf7d0;
+          color: #166534;
         }
 
         .card-top-row {
