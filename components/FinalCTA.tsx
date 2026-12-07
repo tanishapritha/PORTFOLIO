@@ -9,17 +9,17 @@ export default function FinalCTA() {
     <section id="contact" className="section-pad section-dark final-cta-section">
       <div className="container">
         <div className="final-cta-editorial-card">
-          <span className="section-kicker">Start A Conversation</span>
+          <span className="section-kicker">Open to opportunities</span>
           <h2 className="cta-headline serif-display">
-            Have a problem worth building around?
+            Let’s build reliable software.
           </h2>
           <p className="cta-subhead text-dark-secondary">
-            Tell me what you&apos;re trying to solve. You don&apos;t need a finished spec—just what isn&apos;t working or what you wish existed.
+            I’m open to AI engineering, backend and software engineering roles where I can work across architecture, implementation, testing and deployment.
           </p>
 
           <div className="cta-main-actions">
             <Link href="/contact" className="btn btn-accent btn-large">
-              <span>Let&apos;s talk</span>
+              <span>Get in touch</span>
               <ArrowRight size={16} />
             </Link>
 
