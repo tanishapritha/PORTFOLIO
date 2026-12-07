@@ -21,12 +21,12 @@ function ContactContent() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Project Inquiry: ${formData.problem || 'New Build'} — ${formData.name}`);
+    const subject = encodeURIComponent(`Opportunity / Engineering Conversation: ${formData.problem || 'New Opportunity'} — ${formData.name}`);
     const body = encodeURIComponent(
       `Name: ${formData.name}\n` +
       `Email: ${formData.email}\n` +
-      `What I'm looking to build or solve: ${formData.problem}\n\n` +
-      `Context / Details:\n${formData.details}`
+      `Role / opportunity / topic: ${formData.problem}\n\n` +
+      `Message / Context:\n${formData.details}`
     );
     window.location.href = `mailto:${siteConfig.email}?subject=${subject}&body=${body}`;
     setSubmitted(true);
@@ -37,12 +37,12 @@ function ContactContent() {
       <div className="container">
         <div className="contact-editorial-card">
           <div className="contact-header-block">
-            <span className="section-kicker">Start A Conversation</span>
+            <span className="section-kicker">Contact</span>
             <h1 className="contact-page-title serif-display">
-              Have something to build?
+              Interested in an engineering conversation?
             </h1>
             <p className="contact-lead-text">
-              Tell me what you&apos;re trying to accomplish, what&apos;s currently painful, or what you wish existed. You don&apos;t need a finished technical specification.
+              For hiring opportunities, engineering roles or technical collaborations, share a little context below or email me directly.
             </p>
           </div>
 
@@ -55,7 +55,7 @@ function ContactContent() {
                   {siteConfig.email}
                 </a>
                 <p className="channel-desc">
-                  Send a brief overview directly to my inbox. I read and respond to every inquiry personally within 24 hours.
+                  For hiring and engineering conversations, email is the fastest way to reach me.
                 </p>
                 <a href={`mailto:${siteConfig.email}`} className="btn btn-primary" style={{ width: 'fit-content' }}>
                   <Mail size={16} />
@@ -133,10 +133,10 @@ function ContactContent() {
                     </div>
 
                     <div className="form-group">
-                      <label className="field-label">What are you trying to build or solve?</label>
+                      <label className="field-label">Role / opportunity / topic</label>
                       <input 
                         type="text" 
-                        placeholder="e.g. AI phone receptionist, internal RAG system, web application..." 
+                        placeholder="e.g. AI engineering role, backend internship, technical collaboration..." 
                         className="field-input"
                         value={formData.problem}
                         onChange={(e) => setFormData({ ...formData, problem: e.target.value })}
@@ -144,10 +144,10 @@ function ContactContent() {
                     </div>
 
                     <div className="form-group">
-                      <label className="field-label">Current tools or context (Optional)</label>
+                      <label className="field-label">Message or context (Optional)</label>
                       <textarea 
                         rows={3} 
-                        placeholder="What tools are you currently using? What is frustrating right now?" 
+                        placeholder="Share the role, team, technical area or any useful context." 
                         className="field-textarea"
                         value={formData.details}
                         onChange={(e) => setFormData({ ...formData, details: e.target.value })}
@@ -155,7 +155,7 @@ function ContactContent() {
                     </div>
 
                     <button type="submit" className="btn btn-accent btn-submit">
-                      <span>Let&apos;s Talk</span>
+                      <span>Send message</span>
                       <ArrowRight size={16} />
                     </button>
                   </form>
