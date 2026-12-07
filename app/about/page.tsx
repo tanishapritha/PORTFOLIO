@@ -16,7 +16,7 @@ export default function AboutPage() {
         <div className="container">
           {/* Header */}
           <div className="about-hero-block">
-            <span className="section-kicker">About The Builder</span>
+            <span className="section-kicker">About</span>
             <h1 className="about-page-title serif-display">
               Hi, I&apos;m Tanisha.
             </h1>
@@ -95,7 +95,7 @@ export default function AboutPage() {
                 </div>
                 <div className="portrait-caption">
                   <span className="caption-name">Tanisha Pritha</span>
-                  <span className="caption-role">AI + Software Builder</span>
+                  <span className="caption-role">AI Engineer & Backend Developer</span>
                 </div>
               </div>
 
