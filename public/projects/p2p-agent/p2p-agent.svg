@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<title id="title">P2P Agent workflow</title><desc id="desc">Invoice document extraction, record retrieval, deterministic three-way matching, and human review.</desc>
+<rect width="1200" height="640" fill="#111216"/><text x="72" y="76" fill="#f7f6f2" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="3">P2P AGENT / WORKFLOW</text>
+<text x="72" y="112" fill="#a3a7b6" font-family="Arial,sans-serif" font-size="18">Probabilistic extraction. Deterministic reconciliation. Human approval.</text>
+<g font-family="Arial,sans-serif">
+<rect x="72" y="190" width="220" height="150" rx="14" fill="#20232d" stroke="#555b6d"/><text x="96" y="232" fill="#f7f6f2" font-size="18" font-weight="700">01 / INVOICE</text><text x="96" y="270" fill="#b9bfce" font-size="16">PDF / scanned file</text><text x="96" y="300" fill="#b9bfce" font-size="14">Text + OCR extraction</text>
+<path d="M292 265H350" stroke="#e87952" stroke-width="3" fill="none"/><path d="M338 253L350 265L338 277" stroke="#e87952" stroke-width="3" fill="none"/>
+<rect x="350" y="190" width="220" height="150" rx="14" fill="#20232d" stroke="#555b6d"/><text x="374" y="232" fill="#f7f6f2" font-size="18" font-weight="700">02 / RECORDS</text><text x="374" y="270" fill="#b9bfce" font-size="16">Vendor · PO · GRN</text><text x="374" y="300" fill="#b9bfce" font-size="14">PostgreSQL + tools</text>
+<path d="M570 265H628" stroke="#e87952" stroke-width="3" fill="none"/><path d="M616 253L628 265L616 277" stroke="#e87952" stroke-width="3" fill="none"/>
+<rect x="628" y="190" width="220" height="150" rx="14" fill="#20232d" stroke="#e87952" stroke-width="2"/><text x="652" y="232" fill="#f7f6f2" font-size="18" font-weight="700">03 / MATCH</text><text x="652" y="270" fill="#b9bfce" font-size="16">Three-way checks</text><text x="652" y="300" fill="#b9bfce" font-size="14">Decimal arithmetic</text>
+<path d="M848 265H906" stroke="#e87952" stroke-width="3" fill="none"/><path d="M894 253L906 265L894 277" stroke="#e87952" stroke-width="3" fill="none"/>
+<rect x="906" y="190" width="220" height="150" rx="14" fill="#20232d" stroke="#555b6d"/><text x="930" y="232" fill="#f7f6f2" font-size="18" font-weight="700">04 / REVIEW</text><text x="930" y="270" fill="#b9bfce" font-size="16">Exception case</text><text x="930" y="300" fill="#b9bfce" font-size="14">Human acknowledgement</text>
+<rect x="72" y="410" width="1054" height="112" rx="14" fill="#191b23" stroke="#383c49"/><text x="100" y="454" fill="#e87952" font-size="16" font-weight="700">SAFETY BOUNDARY</text><text x="100" y="488" fill="#f7f6f2" font-size="22">The agent can recommend. It cannot authorize or execute payment.</text>
+</g></svg>
