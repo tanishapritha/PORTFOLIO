@@ -2,6 +2,7 @@ import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import CapabilitiesSection from '@/components/CapabilitiesSection';
 import SelectedWorkShort from '@/components/SelectedWorkShort';
+import EngineeringNotes from '@/components/EngineeringNotes';
 import WorkflowStatement from '@/components/WorkflowStatement';
 import FinalCTA from '@/components/FinalCTA';
 import Footer from '@/components/Footer';
@@ -23,14 +24,17 @@ export default function Home() {
         {/* 4. Small Selected-Work Section (Dark contrast section) */}
         <SelectedWorkShort />
 
-        {/* 5. Very Short Existing-Workflow Statement */}
+        {/* 5. Engineering decisions and technical trade-offs */}
+        <EngineeringNotes />
+
+        {/* 6. Very Short Existing-Workflow Statement */}
         <WorkflowStatement />
 
-        {/* 6. Final CTA */}
+        {/* 7. Final CTA */}
         <FinalCTA />
       </main>
 
-      {/* 7. Footer */}
+      {/* 8. Footer */}
       <Footer />
       <MobileStickyCTA />
     </div>
