@@ -79,6 +79,32 @@ export default function ProjectClient({ id, project }: ProjectClientProps) {
           {/* Main Layout Grid */}
           <div className="project-content-grid">
             <div className="content-main-col">
+              {project.status && (
+                <section className="project-verification-card">
+                  <div className="verification-heading-row">
+                    <div className="card-top-kicker mono">IMPLEMENTATION STATUS & EVIDENCE</div>
+                    <span className={`verification-status verification-status-${project.status}`}>
+                      {project.status === "implemented" ? "Implemented" : project.status === "in-progress" ? "In progress" : "Prototype"}
+                    </span>
+                  </div>
+                  {project.statusNote && <p className="verification-note">{project.statusNote}</p>}
+                  <div className="verification-columns">
+                    {project.evidence && project.evidence.length > 0 && (
+                      <div>
+                        <h3>What is present</h3>
+                        <ul>{project.evidence.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                      </div>
+                    )}
+                    {project.limitations && project.limitations.length > 0 && (
+                      <div>
+                        <h3>Current boundaries</h3>
+                        <ul>{project.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* Project Hero Image */}
               {project.image && (
                 <div className="project-hero-image-box">
@@ -171,6 +197,84 @@ export default function ProjectClient({ id, project }: ProjectClientProps) {
           padding: 3.5rem 0 6rem;
           background: #faf8f5;
           min-height: 100vh;
+        }
+
+        .project-verification-card {
+          background: #fff;
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          padding: 1.75rem 2rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .verification-heading-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .verification-heading-row .card-top-kicker {
+          flex: 1;
+        }
+
+        .verification-status {
+          display: inline-flex;
+          align-items: center;
+          border-radius: 999px;
+          padding: 0.25rem 0.65rem;
+          font-size: 0.72rem;
+          font-weight: 700;
+          white-space: nowrap;
+          border: 1px solid var(--border-light);
+          color: var(--text-secondary);
+        }
+
+        .verification-status-prototype {
+          background: #fff7ed;
+          border-color: #fed7aa;
+          color: #9a3412;
+        }
+
+        .verification-status-in-progress {
+          background: #eff6ff;
+          border-color: #bfdbfe;
+          color: #1d4ed8;
+        }
+
+        .verification-status-implemented {
+          background: #f0fdf4;
+          border-color: #bbf7d0;
+          color: #166534;
+        }
+
+        .verification-note {
+          color: var(--text-secondary);
+          font-size: 0.98rem;
+        }
+
+        .verification-columns {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.5rem;
+        }
+
+        .verification-columns h3 {
+          font-size: 0.92rem;
+          margin-bottom: 0.65rem;
+        }
+
+        .verification-columns ul {
+          padding-left: 1.1rem;
+        }
+
+        .verification-columns li {
+          color: var(--text-secondary);
+          font-size: 0.9rem;
+          line-height: 1.6;
+          margin-bottom: 0.45rem;
         }
 
         .project-detail-header {
@@ -510,7 +614,16 @@ export default function ProjectClient({ id, project }: ProjectClientProps) {
           margin-top: 0.15rem;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: 768px) {
+          .verification-columns {
+            grid-template-columns: 1fr;
+          }
+          .project-verification-card {
+            padding: 1.25rem;
+          }
+        }
+
+                @media (max-width: 1024px) {
           .title-actions-grid, .project-content-grid {
             grid-template-columns: 1fr;
             gap: 2rem;
