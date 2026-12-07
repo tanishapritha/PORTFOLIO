@@ -7,11 +7,11 @@ import { projects } from '@/app/data/projects';
 import { interviewShala } from '@/app/data/interview-shala';
 
 export default function SelectedWorkShort() {
-  const forge = projects.find(p => p.id === 'forge')!;
-  const procurement = projects.find(p => p.id === 'procurement-intelligence')!;
-  const realEstate = projects.find(p => p.id === 'real-estate-agent')!;
+  const p2p = projects.find(p => p.id === 'p2p-agent')!;
+  const financeEval = projects.find(p => p.id === 'finance-eval')!;
+  const threadbase = projects.find(p => p.id === 'threadbase')!;
 
-  const showcase = [interviewShala, forge, procurement, realEstate].filter(Boolean);
+  const showcase = [p2p, interviewShala, financeEval, threadbase].filter(Boolean);
 
   return (
     <section id="work" className="section-pad section-dark selected-work-short-section">
