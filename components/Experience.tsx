@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 
 const Experience = () => {
   return (
@@ -27,6 +27,9 @@ const Experience = () => {
               <li>Working across implementation, debugging, deployment support, and product demonstrations; scope reflects individual contributions rather than ownership of the full platform.</li>
             </ul>
           </div>
+        </div>
+      </div>
+    </section>
 
       <style jsx>{`
         .experience-container {
