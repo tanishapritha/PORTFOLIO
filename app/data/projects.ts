@@ -18,9 +18,125 @@ export interface Project {
         live: string;
     };
     hasImage: boolean;
+    status?: "implemented" | "prototype" | "in-progress";
+    statusNote?: string;
+    evidence?: string[];
+    limitations?: string[];
 }
 
 export const projects: Project[] = [
+    {
+        id: "p2p-agent",
+        title: "P2P Agent",
+        type: "AI Engineering / Financial Operations",
+        image: "/projects/p2p-agent/p2p-agent.svg",
+        tech: [
+            "Python",
+            "FastAPI",
+            "LangGraph",
+            "PostgreSQL",
+            "SQLAlchemy",
+            "PyMuPDF",
+            "Tesseract",
+            "OpenRouter",
+            "Langfuse",
+            "OpenTelemetry",
+            "Streamlit"
+        ],
+        desc: "A purchase-order-backed invoice exception workflow that separates document interpretation from deterministic financial matching and human review.",
+        story: {
+            problem: "Accounts-payable teams need to reconcile supplier invoices against purchase orders and goods receipts. The difficult cases are not simple data-entry tasks: invoice fields may be incomplete or extracted incorrectly, supplier records can be inconsistent, and a plausible-looking invoice must not bypass financial controls. An LLM should help interpret documents and gather evidence, but it should not decide whether money is paid.",
+            solution: "Built a modular FastAPI application with PostgreSQL-backed invoice, vendor, purchase-order and goods-receipt records. The workflow uses document extraction for invoice fields, resolves supporting records through controlled tools, runs deterministic three-way matching with Decimal arithmetic, and persists an exception recommendation for human review. The system does not authorize or execute payments.",
+            architecture: [
+                "Document ingestion: PyMuPDF-based PDF extraction with an optional Tesseract OCR fallback for scanned documents; extracted fields are kept separate from validated financial records.",
+                "Relational source of truth: PostgreSQL models invoices, vendors, purchase orders, goods receipts, agent runs, events and reviewer actions.",
+                "Workflow orchestration: LangGraph coordinates extraction, record retrieval, matching and recommendation steps while recording run state and events.",
+                "Deterministic matching: Python matching logic compares invoice, PO and GRN quantities and amounts using Decimal arithmetic and explicit tolerances.",
+                "Controlled investigation tools: The workflow retrieves vendor, PO, GRN, policy and supporting-evidence records through narrowly scoped application tools.",
+                "Human review boundary: Recommendations are persisted as pending review; reviewer acknowledgement or dispute is recorded separately from payment execution.",
+                "Evaluation and observability: A JSONL matching dataset and offline evaluator support repeatable checks; Langfuse and OpenTelemetry integrations are present but require provider-backed verification."
+            ],
+            technicalDeepDive: "## Keep probabilistic extraction away from financial decisions\n\nThe LLM-facing part of the workflow is allowed to interpret document content and help locate supporting records. It is not the authority for arithmetic or payment approval. Extracted values are converted into typed application data, then checked by deterministic Python logic.\n\n## Three-way matching with decimal arithmetic\n\nThe matching layer compares invoice line items with purchase-order and goods-receipt data. Monetary values use Python's `Decimal` type rather than binary floating point. This makes rounding behavior explicit and keeps the decision rules testable without an LLM in the loop.\n\n## Persist decisions as reviewable workflow state\n\nThe API persists agent-run state and events so a reviewer can inspect the recommendation and its supporting evidence. The current workflow ends at human review. It does not call a payment API or claim autonomous payment authorization.\n\n## Testing and current boundaries\n\nThe repository includes focused tests for matching, evaluation, LLM fallback and telemetry, plus a versioned JSONL matching fixture. The project documentation also identifies remaining work: authentication, fuller master-data workflows, durable checkpoint/resume, provider-backed investigation calls, complete telemetry verification and production deployment controls. Treat those as explicit follow-up work rather than completed capabilities.",
+            impact: "Demonstrates a safety-conscious financial workflow: document extraction is separated from deterministic reconciliation, supporting records are retrieved through controlled tools, and recommendations stop at a human approval boundary."
+        },
+        trendingKeywords: [
+            "Financial-Workflows",
+            "Deterministic-Evaluation",
+            "Human-in-the-Loop",
+            "LangGraph"
+        ],
+        links: {
+            github: "https://github.com/tanishapritha/p2p-agent",
+            live: "#"
+        },
+        hasImage: true,
+        status: "prototype",
+        statusNote: "Working engineering prototype. The repository documents core workflow and evaluation components, while also listing authentication, durable resume, provider-backed investigation and production controls as outstanding.",
+        evidence: [
+            "FastAPI application, PostgreSQL models and Alembic migrations are present.",
+            "Deterministic matching and offline evaluation modules have dedicated test files and a versioned JSONL fixture.",
+            "The workflow persists agent-run state/events and exposes reviewer acknowledgement and dispute operations."
+        ],
+        limitations: [
+            "No payment authorization or execution.",
+            "Authentication and production deployment controls are not complete.",
+            "Provider-backed traces and end-to-end deployment require verification."
+        ]
+    },
+    {
+        id: "finance-eval",
+        title: "Finance Eval",
+        type: "AI Evaluation / Financial Systems",
+        image: "/projects/finance-eval/finance-eval.svg",
+        tech: [
+            "Python",
+            "Pydantic",
+            "pytest",
+            "JSONL",
+            "Deterministic Ledger",
+            "CLI",
+            "GitHub Actions"
+        ],
+        desc: "A deterministic evaluation harness for financial agents that checks proposed accounting actions against ledger rules and expected closing balances.",
+        story: {
+            problem: "An AI agent can produce a plausible accounting explanation while proposing an incorrect journal entry. Asking the same model to grade its own answer does not provide an independent correctness check. Financial-agent evaluation needs explicit expected outcomes, a ledger with enforceable invariants and inspectable per-case results.",
+            solution: "Built a Python evaluation harness that separates an agent's proposed journal actions from a deterministic ledger verifier. Each case provides agent-visible facts, a chart of accounts, opening balances and private expected effects. The evaluator checks action-level correctness and replays accepted entries to compare closing balances. The initial benchmark slice contains nine synthetic month-end adjustment cases.",
+            architecture: [
+                "Fixture dataset: Versioned JSONL cases describe the task facts, chart of accounts, opening balances and expected accounting effects.",
+                "Agent boundary: Agents receive the public task view and return a typed proposal; gold annotations remain separate from the normal agent input.",
+                "Schema validation: Pydantic models validate datasets, proposals, journal entries and evaluation results.",
+                "Deterministic ledger: Integer minor units avoid floating-point money arithmetic; account membership, duplicate entry IDs and debit/credit equality are checked before posting.",
+                "Independent evaluator: The evaluator compares proposed accounting effects with expected effects and compares replayed closing balances with expected balances.",
+                "CLI and reports: Runs produce per-case JSONL results and aggregate reports suitable for inspection and CI.",
+                "Regression tests: pytest covers ledger invariants, dataset/evaluator behavior and CLI execution; GitHub Actions runs the repository checks."
+            ],
+            technicalDeepDive: "## The model proposes; the ledger verifies\n\nThe harness deliberately separates proposal generation from correctness evaluation. An agent returns structured journal-entry proposals. The evaluator does not ask the agent whether those entries are correct; it validates them against explicit rules and expected outcomes.\n\n## Integer minor units and ledger invariants\n\nAmounts are represented as integer minor units rather than binary floating-point values. Before an entry can affect balances, the ledger checks that accounts exist, entry identifiers are not duplicated and debits equal credits. Rejected entries contribute errors but do not mutate ledger balances.\n\n## Two independent correctness checks\n\nThe evaluator compares the proposed accounting effects with expected action effects, then replays accepted entries and compares the resulting closing balances with the expected balances. This catches cases where an action looks plausible but produces the wrong ledger state.\n\n## Honest benchmark boundaries\n\nThe initial dataset contains nine synthetic cases focused on a narrow month-end adjustment slice. The reference agent is an oracle-backed fixture used to validate the harness itself, not a meaningful model benchmark. The repository explicitly describes the project as an early prototype and does not claim production accounting competence, comprehensive GAAP/IFRS coverage or independent accounting review.",
+            impact: "Provides a reproducible foundation for testing financial-agent behavior without self-grading, with deterministic ledger checks, per-case artifacts and regression tests."
+        },
+        trendingKeywords: [
+            "AI-Evaluation",
+            "Financial-Agents",
+            "Deterministic-Verification",
+            "Regression-Testing"
+        ],
+        links: {
+            github: "https://github.com/tanishapritha/finance-eval",
+            live: "#"
+        },
+        hasImage: true,
+        status: "prototype",
+        statusNote: "Early research and engineering prototype. The included dataset is small and synthetic, and is intended to validate the evaluator mechanics rather than establish real-world accounting performance.",
+        evidence: [
+            "Nine synthetic month-end adjustment fixtures are included in the versioned JSONL dataset.",
+            "Deterministic ledger replay and independent action/balance comparisons are implemented.",
+            "pytest test modules and a GitHub Actions CI workflow are present."
+        ],
+        limitations: [
+            "Synthetic dataset is small and narrow in scope.",
+            "The reference agent is an oracle-backed test fixture, not a model benchmark result.",
+            "No independent accounting review or comprehensive GAAP/IFRS coverage is claimed."
+        ]
+    },
     {
         id: "real-estate-agent",
         title: "RealEstate AI Sales OS",
@@ -668,33 +784,6 @@ By monitoring transcription streams, the system proactively fetches documents re
         links: {
             github: "https://github.com/tanishapritha/invoice-compliance",
             live: "https://invoice-compliance-frontend.vercel.app/"
-        },
-        hasImage: true
-    },
-    {
-        id: "forge",
-        title: "Forge — Coding Agent Runtime",
-        type: "AI Infrastructure / Developer Tools",
-        image: "/projects/forge/forge.svg",
-        tech: ["Python", "FastAPI", "SQLite", "Next.js", "Git", "Agent Runtime"],
-        desc: "Persistent runtime for reliable AI coding agents with controlled tool execution, workspace policies, persistent state, verification, and execution trajectories.",
-        story: {
-            problem: "Coding agents need more than a model and a prompt. They need repository context, controlled access to tools, execution limits, persistent state, and a way to verify whether their changes actually work.",
-            solution: "Built Forge as a runtime underneath coding agents. The execution loop connects task context, model decisions, filesystem/shell/git/test tools, code changes, verification, and persistent trajectories while enforcing workspace and command policies.",
-            architecture: [
-                "Agent Runtime: Coordinates multi-step coding tasks from context retrieval through tool execution and verification.",
-                "Tool Registry + Policy Engine: Exposes filesystem, shell, git, test, and memory tools with workspace and command controls.",
-                "Persistent State: Stores repository-scoped memory in SQLite plus run state, events, and retrieved context.",
-                "Verification: Independently checks git diffs and test results rather than trusting the model's final response.",
-                "API + UI: FastAPI runtime with a Next.js interface for observing live execution trajectories."
-            ],
-            technicalDeepDive: "The runtime enforces command timeouts and iteration limits, persists each run under a reproducible run directory, and keeps a trajectory of agent actions and results. Cloud foundations include GitHub OAuth, GitHub App installation support, Neon/Postgres persistence, repository discovery, and per-task Git workspaces.",
-            impact: "A working foundation for reliable coding-agent execution, with explicit boundaries around tools, state, verification, and long-running agent tasks."
-        },
-        trendingKeywords: ["Agent-Runtime", "AI-Coding", "Developer-Tools"],
-        links: {
-            github: "https://github.com/tanishapritha/coding-harness",
-            live: "#"
         },
         hasImage: true
     },
