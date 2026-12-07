@@ -46,9 +46,9 @@ export const projects: Project[] = [
         desc: "A purchase-order-backed invoice exception workflow that separates document interpretation from deterministic financial matching and human review.",
         story: {
             problem: "Accounts-payable teams need to reconcile supplier invoices against purchase orders and goods receipts. The difficult cases are not simple data-entry tasks: invoice fields may be incomplete or extracted incorrectly, supplier records can be inconsistent, and a plausible-looking invoice must not bypass financial controls. An LLM should help interpret documents and gather evidence, but it should not decide whether money is paid.",
-            solution: "Built a modular FastAPI application with PostgreSQL-backed invoice, vendor, purchase-order and goods-receipt records. The workflow uses document extraction for invoice fields, resolves supporting records through controlled tools, runs deterministic three-way matching with Decimal arithmetic, and persists an exception recommendation for human review. The system does not authorize or execute payments.",
+            solution: "Built a modular FastAPI application with PostgreSQL-backed invoice, vendor, purchase-order and goods-receipt records. A PDF extraction module supports text extraction and optional OCR, while the current upload flow does not automatically invoke extraction; extracted fields are persisted through an explicit confirmation step. The workflow resolves supporting records through controlled tools, runs deterministic three-way matching with Decimal arithmetic, and persists an exception recommendation for human review. The system does not authorize or execute payments.",
             architecture: [
-                "Document ingestion: PyMuPDF-based PDF extraction with an optional Tesseract OCR fallback for scanned documents; extracted fields are kept separate from validated financial records.",
+                "Document extraction module: PyMuPDF text extraction and optional Tesseract OCR fallback are available; upload-to-extraction automation is not yet complete, so extraction and field confirmation remain explicit steps.",
                 "Relational source of truth: PostgreSQL models invoices, vendors, purchase orders, goods receipts, agent runs, events and reviewer actions.",
                 "Workflow orchestration: LangGraph coordinates extraction, record retrieval, matching and recommendation steps while recording run state and events.",
                 "Deterministic matching: Python matching logic compares invoice, PO and GRN quantities and amounts using Decimal arithmetic and explicit tolerances.",
@@ -80,7 +80,7 @@ export const projects: Project[] = [
         limitations: [
             "No payment authorization or execution.",
             "Authentication and production deployment controls are not complete.",
-            "Provider-backed traces and end-to-end deployment require verification."
+            "Upload extraction is not automatically triggered; the current confirm endpoint persists extracted fields after vendor selection. Provider-backed traces and end-to-end deployment require verification."
         ]
     },
     {
