@@ -355,137 +355,59 @@ def get_signed_url(bucket: str, path: str, expires_in: int = 3600):
     },
     {
         id: "company-legal-audit",
-        title: "AI Compliance Audit Engine",
-        type: "Multi-Agent AI / LegalTech",
+        title: "DPDP Audit Engine",
+        type: "AI Engineering / Privacy Compliance",
         image: "/projects/company-legal-audit/company-legal-audit.png",
-        tech: ["FastAPI", "PostgreSQL", "pgvector", "GPT-4", "Docker", "Next.js"],
-        desc: "Automating legal compliance audits for the Indian DPDP Act 2023 using a high-fidelity multi-agent AI system.",
+        tech: [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "pgvector",
+            "SQLAlchemy",
+            "PyMuPDF",
+            "OpenAI",
+            "Docker",
+            "Alembic"
+        ],
+        desc: "A privacy-policy audit prototype for the DPDP Act 2023, combining layout-aware PDF parsing, requirement-level retrieval and evidence-backed assessments.",
         story: {
-            problem: "Legal teams spend significant time manually auditing privacy policies for DPDP Act compliance. Inaccuracies in these audits carry substantial regulatory risks and potential penalties.",
-            solution: "Developed a 4-agent orchestration pipeline to automate requirement decomposition, semantic retrieval, and cross-validation. This system ensures high-accuracy citations and verification, moving from manual 60-hour audits to streamlined 2-minute processing.",
+            problem: "Reviewing long privacy policies against regulatory requirements is repetitive and difficult to audit. A useful review system needs to preserve document structure, connect each requirement to relevant source passages, and make it possible to inspect why a finding was produced. A fluent model response is not enough: each assessment needs a direct quote, page reference and a clear uncertainty state.",
+            solution: "Built a FastAPI application with authenticated policy uploads and owner-scoped report access. The agent-based path parses PDFs into section-aware chunks, indexes them in PostgreSQL with pgvector, selects requirements from a defined framework, retrieves supporting passages, and produces structured assessments with status, confidence, quote and page references. A verifier reviews the assessment, and the resulting report is stored as a frozen snapshot with SHA-256 evidence hashes and a snapshot fingerprint.",
             architecture: [
-                "PDF Processing: PyMuPDF extracts text with bounding boxes for precise citations.",
-                "Hybrid Search: pgvector (semantic) + BM25 (exact phrases) merged via RRF.",
-                "Async Orchestration: FastAPI parallelizes 38 LLM calls (190s → 5s).",
-                "Verification Layer: Validates every claim before delivery.",
-                "Audit Trail: SHA-256 fingerprints, reasoning chains, confidence scores.",
-                "Infrastructure: Dockerized Postgres+pgvector on EC2, Next.js on Vercel."
+                "Authenticated API: FastAPI endpoints handle PDF upload, audit status and report retrieval; policy queries are scoped to the authenticated owner.",
+                "Layout-aware parsing: PyMuPDF extracts positioned text blocks, detects likely section headings with heuristics, and carries page, section and bounding-box metadata into semantic chunks.",
+                "Vector and keyword retrieval: PostgreSQL/pgvector ranks semantic matches while a SQL ILIKE keyword signal contributes to the retrieval score; SQLite uses a simplified keyword fallback in tests.",
+                "Requirement planning: The planner selects requirement IDs from the framework records provided to it; returned IDs are filtered against the valid set before evaluation.",
+                "Assessment and verification: The reasoner emits structured statuses and must cite a direct quote or return UNKNOWN; a separate verifier is intended to downgrade unsupported assessments.",
+                "Audit trace and snapshot: Per-step timing and requirement traces are captured; evidence quotes and the frozen report receive SHA-256 hashes, with JSON/PDF export utilities."
             ],
-            technicalDeepDive: `
-## Sequential Processing Bottleneck
-
-First implementation: 38 requirements × 5s per LLM call = 190s. Unacceptable.
-
-**Fix: FastAPI Async**
-\`\`\`python
-async def evaluate_all(requirements):
-    tasks = [evaluate_single(req) for req in requirements]
-    return await asyncio.gather(*tasks, return_exceptions=True)
-\`\`\`
-
-38x speedup. But now 38 API calls fail simultaneously.
-
-## LLM Reliability
-
-OpenAI has rate limits, timeouts, malformed JSON. Needed defensive engineering.
-
-**Fix: Retry + Defensive Parsing**
-\`\`\`python
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
-async def call_llm(prompt: str) -> dict:
-    try:
-        response = await openai_client.chat.completions.create(...)
-        return parse_llm_response(response.content)
-    except OpenAIError:
-        return {"status": "UNKNOWN", "reasoning": "LLM unavailable"}
-\`\`\`
-
-GPT-4 sometimes wraps JSON in markdown fences:
-\`\`\`python
-def parse_llm_response(raw: str) -> dict:
-    clean = raw.strip()
-    if clean.startswith("\`\`\`"):
-        clean = clean.split("\`\`\`")[1]
-        if clean.startswith("json"):
-            clean = clean[4:]
-    return json.loads(clean)
-\`\`\`
-
-## Vector Search Misses Legal Phrases
-
-Pure semantic search fails. Policy says "we protect data" (similar to "encryption") but doesn't mention encryption. That's non-compliant.
-
-**Fix: Hybrid Search**
-\`\`\`python
-def hybrid_search(query: str, top_k: int = 10):
-    vector_results = vector_search(query, top_k)  # pgvector
-    bm25_results = bm25_search(query, top_k)      # exact phrases
-    return reciprocal_rank_fusion(vector_results, bm25_results)
-\`\`\`
-
-Catches both concepts and exact terminology.
-
-## Database Design for Court
-
-Every audit must be defensible. Immutable logs, precise citations.
-
-**Schema:**
-\`\`\`sql
-CREATE TABLE document_chunks (
-    id UUID PRIMARY KEY,
-    document_id UUID REFERENCES documents(id),
-    text TEXT NOT NULL,
-    page_number INTEGER,
-    bbox JSONB,  -- {x0, y0, x1, y1}
-    embedding vector(1536),
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE INDEX idx_embeddings_cosine 
-ON document_chunks 
-USING ivfflat (embedding vector_cosine_ops)
-WITH (lists = 100);
-\`\`\`
-
-\`bbox\` enables citations like "Page 7, Section 3.2, (120, 450)".
-
-## Testing Against Production
-
-Tests passed locally with SQLite. Crashed in production—pgvector's \`Vector(1536)\` doesn't exist in SQLite.
-
-**Fix:** GitHub Actions with real Postgres container.
-
-## Multi-Agent Design
-
-**PLANNER**: Breaks DPDP Act into atomic tasks  
-**RETRIEVER**: Hybrid search for relevant clauses  
-**REASONER**: Evaluates compliance per requirement  
-**VERIFIER**: Catches hallucinations before delivery  
-
-Each agent is testable, upgradeable, observable.
-
-**pgvector over Pinecone:** For 10K docs: $0 cost, <5ms latency, full data control.
-
-**Docker Compose:** \`docker-compose up\` starts Postgres+pgvector, runs migrations, seeds DPDP framework, starts API.
-
-## Learnings
-
-1. Async is non-negotiable for LLM orchestration
-2. Hybrid search > pure vector for legal text
-3. Verification layers reduce hallucinations
-4. Test against production stack (SQLite lies)
-5. Immutable audit logs for regulated industries
-
-Production AI is 20% prompts, 80% systems engineering.
-            `,
-            impact: "A regulator-ready audit system providing verified compliance tracking and high-fidelity reporting for digital privacy laws."
+            technicalDeepDive: "## Preserve document structure before retrieval\n\nThe PDF processor reads positioned text blocks with PyMuPDF, sorts them by page position, detects likely section headings using simple patterns, and carries the current section context into chunks. Each chunk retains page and bounding-box metadata so the report can point back to the source document instead of returning a detached paragraph.\n\n## Retrieval is vector search plus a simple keyword signal\n\nThe PostgreSQL path generates an embedding and ranks chunks using pgvector distance. It adds a SQL `ILIKE` keyword-match score before selecting the top results. The SQLite test path uses a lightweight keyword fallback. This is not BM25 or reciprocal-rank fusion, so the portfolio describes the implementation as vector-plus-keyword retrieval rather than claiming a more advanced ranking algorithm.\n\n## Structured assessments with explicit uncertainty\n\nThe planner can only select requirement IDs supplied by the framework. The reasoner returns a structured status, confidence, direct evidence quote and page numbers. Its prompt requires UNKNOWN when the retrieved evidence is insufficient. The orchestrator filters planner output against valid IDs and records requirement-level traces.\n\n## Audit snapshots and evidence integrity\n\nThe snapshotter hashes each evidence quote with SHA-256 and computes a fingerprint for the serialized snapshot. The report includes framework metadata, requirement assessments and an execution trace. This creates an integrity check for stored evidence, but it should not be described as a tamper-proof external ledger.\n\n## Known reliability issue to fix\n\nThe verifier is designed to downgrade unsupported assessments, never upgrade them. However, its current exception handler returns the original assessment as approved when verification fails. That is fail-open behavior, not a fail-closed safety gate. It is explicitly listed as a hardening item and should be corrected before relying on the verifier as a compliance control.\n\n## Scope\n\nThe repository contains authenticated API routes, PDF ingestion, framework data, agent orchestration, report export and tests for audit flow, authorization, corner cases and layout transparency. The project is a technical prototype, not legal advice or a comprehensive legal compliance certification.",
+            impact: "A traceable privacy-audit prototype that connects requirement-level assessments to source passages, preserves page and layout context, and records evidence hashes and execution traces."
         },
-        trendingKeywords: ["Multi-Agent-AI", "LLMOps", "Async-Python"],
+        trendingKeywords: [
+            "DPDP-Act",
+            "Document-Intelligence",
+            "Hybrid-Retrieval",
+            "Evidence-Provenance"
+        ],
         links: {
-            github: "https://github.com/tanishapritha/company-legal-audit",
-            live: "https://company-legal-audit.vercel.app"
+            github: "https://github.com/tanishapritha/dpdp-audit",
+            live: "https://company-legal-audit.vercel.app/"
         },
-        hasImage: true
+        hasImage: true,
+        status: "prototype",
+        statusNote: "Functional prototype with authenticated upload/report flows and an agent-based assessment path. The verifier's current exception fallback is fail-open, so results must remain human-reviewed and must not be presented as automated legal determinations.",
+        evidence: [
+            "Authenticated API routes scope policy status and reports to the owning user.",
+            "PDF parsing preserves page, section and bounding-box metadata.",
+            "Retrieval combines pgvector similarity with a SQL ILIKE keyword score.",
+            "The snapshotter hashes evidence quotes and a serialized report fingerprint; test modules cover audit flow, authorization, corner cases and layout handling."
+        ],
+        limitations: [
+            "Verifier exceptions currently approve the original assessment unchanged; fail-closed behavior is a required fix.",
+            "Keyword retrieval is a simple ILIKE score, not BM25 or reciprocal-rank fusion.",
+            "The supported requirement set is limited; outputs require human review and are not legal advice."
+        ]
     },
     {
         id: "spec-os",
