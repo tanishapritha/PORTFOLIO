@@ -172,13 +172,13 @@ Follow-up and CRM were a false separation. "Send a follow-up email" and "update 
 
 The Supervisor was the most impactful change. Original design: every routing decision goes through an LLM call. In practice, 90%+ of transitions are deterministic—if qualification_score exists, go to recommendation; if customer_reply is empty, wait; if decision is ESCALATE, interrupt. Replaced with conditional edge predicates. LLM call only fires for genuinely ambiguous cases: "is this customer reply on-topic or should it go to human review?"
 
-**Cost impact:** ~40% reduction in LLM calls per workflow execution. **Latency impact:** Eliminated 3 unnecessary LLM round-trips on the critical path.
+The design keeps routine state-based transitions on deterministic conditional edges, avoiding an LLM call when the next step is already known. Actual call-count and latency improvements should be benchmarked before reporting a percentage.
 
 ## MCP Tool Protocol: Interface Segregation for AI Agents
 
 Agents don't import CRM client libraries or know about database schemas. They call tools through the Model Context Protocol—a JSON-RPC interface where each tool has a typed schema (name, description, input parameters, output type). The MCP client registry resolves tool names to server endpoints at runtime.
 
-**Why this matters for swapability:** The CRM server currently uses an in-memory store with PostgreSQL persistence. Replacing it with a Salesforce or HubSpot integration means implementing the same 10 tool signatures against a different backend. Zero agent code changes. Zero prompt changes. The agent's tool-calling behavior is defined by the schema, not the implementation.
+**Why this matters for swapability:** The CRM server currently uses an in-memory store with PostgreSQL persistence. Replacing the CRM backend would mean implementing the same tool contracts against a different service. The intended boundary keeps agent logic independent of vendor-specific integration code.
 
 **Why 2 servers, not 5:** Original design had CRM, Calendar, Messaging, Inventory, Knowledge as separate servers. CRM + Calendar + Messaging are one domain (managing the lead relationship)—splitting them created cross-server coordination problems for operations like "book a visit AND send a confirmation AND update CRM stage." Property + Knowledge are one domain (answering questions about properties)—a recommendation almost always needs both search results and FAQ context. Consolidating reduced inter-server calls from 3-4 per workflow step to 1.
 
@@ -218,7 +218,7 @@ Results are exposed in the Streamlit dashboard's Insights tab and linked to Lang
 
 **LangSmith integration:** LLM calls are traced with prompt/completion pairs, token counts, latency, and model used. Enables prompt debugging and cost attribution per agent.
 `,
-            impact: "A production-grade multi-agent system demonstrating stateful workflow orchestration with checkpoint persistence, MCP tool abstraction for integration decoupling, LLM reliability engineering (structured outputs, model fallback, guardrails), and automated evaluation—reducing per-workflow LLM calls by 40% through agent consolidation and deterministic routing."
+            impact: "A multi-agent workflow architecture exploring stateful orchestration, checkpoint persistence, MCP tool abstraction, structured outputs, model fallback, guardrails and automated evaluation. Deterministic routing keeps known transitions out of the model path."
         },
         trendingKeywords: ["LangGraph", "MCP-Protocol", "AI-Agents"],
         links: {
@@ -236,7 +236,7 @@ Results are exposed in the Streamlit dashboard's Insights tab and linked to Lang
         desc: "LLM-powered content scheduling platform with async job orchestration, idempotent scheduling, and full audit trail observability.",
         story: {
             problem: "Content teams struggle to maintain consistent social media presence across platforms. Manual scheduling is error-prone, lacks intelligent content generation, and offers no visibility into job lifecycle—leading to missed posts, duplicate work, and wasted engineering time.",
-            solution: "Built an LLM-powered content engine that generates and schedules social posts from user ideas and media. Exposed a REST API (draft, schedule, publish) with Clerk authentication and JWT-protected endpoints. Designed a Redis-backed job queue with FastAPI BackgroundTasks and Redis pub/sub for async scheduling—idempotency keys prevent duplicate jobs and TTL-based cache invalidation reduces redundant LLM calls by 60%.",
+            solution: "Built an LLM-powered content engine that generates and schedules social posts from user ideas and media. Exposed a REST API (draft, schedule, publish) with Clerk authentication and JWT-protected endpoints. Designed a Redis-backed scheduling flow using FastAPI BackgroundTasks and Redis pub/sub. Idempotency keys make repeated submissions safer, while TTL-based caching and explicit invalidation reduce unnecessary repeat generation.",
             architecture: [
                 "REST API: FastAPI endpoints for draft, schedule, publish with Clerk auth and JWT-protected access.",
                 "Job Queue: Redis-backed async queue with FastAPI BackgroundTasks and Redis pub/sub for reliable scheduling.",
@@ -344,7 +344,7 @@ def get_signed_url(bucket: str, path: str, expires_in: int = 3600):
 3. **Observable job lifecycles build trust**—every stakeholder can answer "did my post go out?"
 4. **Signed URL access prevents media leaks** without complex infrastructure
 5. **Redis for dual-purpose caching + queuing** reduces operational complexity without sacrificing reliability`,
-            impact: "A production-grade content scheduling platform achieving reliable job execution with complete lifecycle observability, efficient LLM cost management through semantic caching, and secure media delivery via signed URLs."
+            impact: "A content scheduling application demonstrating asynchronous job handling, idempotent submissions, lifecycle records, caching and signed media URLs."
         },
         trendingKeywords: ["LLM-Caching", "Async-Queue", "Content-AI"],
         links: {
@@ -500,7 +500,7 @@ Automated lead ingestion and intent analysis system designed for scalability and
 ### Reliability Layer
 Core challenge: AI reliability. Implemented 'Guarded AI' pattern—pydantic-validated JSON responses with 'general inquiry' fallback. If AI doesn't respond or API is down, system doesn't break. Lead keeps moving.
             `,
-            impact: "Full-stack containerized environment. Zero ingestion wait-time. Automated state escalation for hard failures."
+            impact: "Containerized full-stack lead intake pipeline with asynchronous processing and explicit state escalation for hard failures."
         },
         trendingKeywords: ["LLMOps", "System-Design", "Audit-Safe"],
         links: {
@@ -518,7 +518,7 @@ Core challenge: AI reliability. Implemented 'Guarded AI' pattern—pydantic-vali
         desc: "An all-offline document intelligence system with OCR support and semantic retrieval for sensitive data sovereignty.",
         story: {
             problem: "Sending sensitive data to cloud LLMs is a legal bottleneck for regulated industries (GDPR, HIPAA). Cloud processing is expensive at scale and introduces network latency that breaks real-time workflows.",
-            solution: "Built an end-to-end RAG pipeline that stays 100% offline. Combines ChromaDB for vector search with Ollama for local model orchestration. Handles text, complex PDFs, and scanned images via Tesseract OCR.",
+            solution: "Built a local-first RAG pipeline using ChromaDB for vector search and Ollama for local model orchestration. It handles text, PDFs and scanned images through a Tesseract OCR path.",
             architecture: [
                 "Logic Layer: FastAPI backbone for high-performance async API endpoints.",
                 "Vector Engine: ChromaDB for local embedding storage and semantic search.",
@@ -588,7 +588,7 @@ collection = client.get_or_create_collection(name="local_knowledge_base")
 2. **Preprocessing is 80% of RAG**: Better chunking and OCR beats a better LLM every time.
 3. **Quantization is Essential**: Running local models requires aggressive weight optimization to stay within VRAM limits.
             `,
-            impact: "Zero cloud dependencies. 100% privacy compliance. Significant cost reduction by eliminating token-based pricing for high-volume internal document analysis."
+            impact: "Designed for local document processing and retrieval without requiring hosted vector search or hosted LLM inference in the core workflow. This reduces external data transfer, but is not a certification of privacy compliance."
         },
         trendingKeywords: ["Local-LLM", "Privacy-AI", "ChromaDB"],
         links: {
@@ -700,7 +700,7 @@ By monitoring transcription streams, the system proactively fetches documents re
                 "Audit Persistence: Immutable logging of queries, confidence, grounding nodes."
             ],
             technicalDeepDive: "Breakthrough: deterministic refusal. Custom Confidence Scorer factors retriever agreement + term coverage. 1.0 faithfulness + HIGH confidence = delivery. Otherwise, graceful abstention.",
-            impact: "Regulator-ready engine prioritizing factual grounding. 100% faithfulness in validation suites."
+            impact: "Failure-aware GST compliance RAG prototype that prioritizes source-grounded answers and can return UNKNOWN when available evidence is insufficient."
         },
         trendingKeywords: ["Advanced-RAG", "Hallucination-Proof", "FinTech"],
         links: {
