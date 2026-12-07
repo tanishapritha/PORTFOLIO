@@ -42,7 +42,7 @@ export default function WorkClient({ projects }: Props) {
 
     if (filter === 'all') return true;
     if (filter === 'agents') return proj.type.toLowerCase().includes('agent') || proj.type.toLowerCase().includes('voice ai') || proj.tech.includes('LiveKit') || proj.tech.includes('LangGraph') || proj.id === 'real-estate-agent';
-    if (filter === 'rag') return proj.type.toLowerCase().includes('rag') || proj.id.includes('rag') || proj.id.includes('compliance') || proj.id.includes('meet-me');
+    if (filter === 'rag') return proj.type.toLowerCase().includes('rag') || proj.id.includes('rag') || proj.id.includes('compliance') || proj.id === 'company-legal-audit' || proj.id.includes('meet-me');
     if (filter === 'async') return proj.type.toLowerCase().includes('backend') || proj.tech.includes('Redis') || proj.id.includes('lead') || proj.id.includes('threadbase');
     if (filter === 'devtools') return proj.type.toLowerCase().includes('devtools') || proj.tech.includes('Next.js') || proj.id.includes('spec-os');
     if (filter === 'evaluation') return proj.id === 'finance-eval' || proj.type.toLowerCase().includes('evaluation') || proj.type.toLowerCase().includes('benchmark');
@@ -88,6 +88,9 @@ export default function WorkClient({ projects }: Props) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
+              </div>
+              <div className="results-count mono" aria-live="polite">
+                Showing {filteredProjects.length} of {projects.length} projects
               </div>
             </div>
           </div>
@@ -270,6 +273,13 @@ export default function WorkClient({ projects }: Props) {
           border-color: var(--text-primary);
           color: #ffffff;
           font-weight: 600;
+        }
+
+        .results-count {
+          color: var(--text-muted);
+          font-size: 0.72rem;
+          letter-spacing: 0.04em;
+          white-space: nowrap;
         }
 
         .search-input-wrapper {
