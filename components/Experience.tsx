@@ -29,7 +29,6 @@ const Experience = () => {
           </div>
         </div>
       </div>
-    </section>
 
       <style jsx>{`
         .experience-container {
