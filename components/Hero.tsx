@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { siteConfig } from '@/app/data/siteConfig';
 
 export default function Hero() {
@@ -33,6 +33,10 @@ export default function Hero() {
               <ArrowRight size={16} />
             </Link>
 
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-hero">
+              <FileText size={16} />
+              <span>Resume</span>
+            </a>
             <a href={siteConfig.socials.github} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-hero">
               <span>GitHub</span>
             </a>
