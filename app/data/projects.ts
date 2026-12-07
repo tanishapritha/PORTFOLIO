@@ -230,128 +230,57 @@ Results are exposed in the Streamlit dashboard's Insights tab and linked to Lang
     {
         id: "threadbase",
         title: "ThreadBase",
-        type: "AI Engineering / Content Infrastructure",
+        type: "Full-Stack Product / AI Content Workflow",
         image: "/projects/threadbase/threadbase.png",
-        tech: ["FastAPI", "PostgreSQL", "Redis", "Supabase", "Clerk"],
-        desc: "LLM-powered content scheduling platform with async job orchestration, idempotent scheduling, and full audit trail observability.",
+        tech: [
+            "Next.js",
+            "TypeScript",
+            "Clerk",
+            "Supabase",
+            "PostgreSQL",
+            "Drizzle ORM",
+            "Trigger.dev",
+            "OpenRouter",
+            "Resend"
+        ],
+        desc: "A social content workspace with AI-assisted formatting, authenticated workspaces, post and idea management, and scheduled email reminders.",
         story: {
-            problem: "Content teams struggle to maintain consistent social media presence across platforms. Manual scheduling is error-prone, lacks intelligent content generation, and offers no visibility into job lifecycle—leading to missed posts, duplicate work, and wasted engineering time.",
-            solution: "Built an LLM-powered content engine that generates and schedules social posts from user ideas and media. Exposed a REST API (draft, schedule, publish) with Clerk authentication and JWT-protected endpoints. Designed a Redis-backed scheduling flow using FastAPI BackgroundTasks and Redis pub/sub. Idempotency keys make repeated submissions safer, while TTL-based caching and explicit invalidation reduce unnecessary repeat generation.",
+            problem: "Creators need to move from a raw idea to platform-specific content, manage drafts and schedule follow-ups without losing track of what is ready. The product also needs to keep each user's posts, ideas and preferences isolated within their workspace.",
+            solution: "Built a Next.js App Router application with Clerk authentication, workspace-scoped API routes and Supabase-backed persistence. OpenRouter generates platform-specific drafts from raw ideas. Trigger.dev tasks handle scheduled workflows and Resend sends email reminders. The repository contains a scheduling task path, but the social-network publishing call is still a placeholder and is not presented as a completed integration.",
             architecture: [
-                "REST API: FastAPI endpoints for draft, schedule, publish with Clerk auth and JWT-protected access.",
-                "Job Queue: Redis-backed async queue with FastAPI BackgroundTasks and Redis pub/sub for reliable scheduling.",
-                "Idempotency Layer: Idempotency keys prevent duplicate job submissions; TTL-based cache reduces redundant LLM calls.",
-                "Audit Trail: Full job lifecycle tracking (enqueued, executing, delivered, failed) in PostgreSQL for complete observability.",
-                "Media Storage: Supabase handles file storage with signed URL access for secure media delivery."
+                "Application layer: Next.js App Router serves the dashboard, compose flows, post previews and server-side API routes.",
+                "Identity and tenancy: Clerk provides user identity; API routes resolve a workspace ID and scope post/idea reads and writes to that workspace.",
+                "Persistence: Supabase PostgreSQL stores users, workspaces, memberships, preferences, connected accounts, posts, schedules and ideas; Drizzle defines relational schema and migrations.",
+                "AI formatting: OpenRouter-backed routes transform a raw idea into platform-specific content and return structured JSON; preview generation includes an in-memory per-IP rate limit.",
+                "Scheduled workflows: Trigger.dev tasks process due posts and schedule email reminders; a periodic queue task scans scheduled records and enqueues work.",
+                "Notifications: Resend sends a scheduled-post reminder with a link to preview the content."
             ],
-            technicalDeepDive: `
-## The Async Scheduling Challenge
-
-Content scheduling demands reliability. If a job is submitted twice, or if the LLM generates duplicate content, the platform loses trust.
-
-![ThreadBase Overview](/projects/threadbase/threadbase.png)
-
-**Fix: Idempotency Keys**
-\`\`\`python
-async def schedule_post(user_id: str, content: dict, idempotency_key: str):
-    existing = await redis.get(f"idempotency:{idempotency_key}")
-    if existing:
-        return json.loads(existing)
-    
-    result = await process_and_queue(user_id, content)
-    # 24-hour TTL prevents key bloat while catching replays
-    await redis.setex(f"idempotency:{idempotency_key}", 86400, json.dumps(result))
-    return result
-\`\`\`
-
-Without idempotency, a client retry due to a network timeout could publish the same post twice. The key is derived from (user_id + content_hash + scheduled_time), making it deterministic across retries.
-
-## LLM Content Generation at Scale
-
-Calling an LLM for every post idea is expensive—both in latency and token cost. For similar ideas across platforms, responses are often cacheable.
-
-**Fix: Semantic Cache Invalidation**
-\`\`\`python
-def build_cache_key(idea: str, platform: str) -> str:
-    normalized = " ".join(idea.lower().split())
-    return f"llm:generated:{hashlib.sha256(f'{normalized}:{platform}'.encode()).hexdigest()}"
-
-@redis_cache(ttl=3600)
-async def generate_content(idea: str, platform: str, media_urls: list[str]) -> dict:
-    prompt = build_scheduling_prompt(idea, platform, media_urls)
-    return await call_llm(prompt)
-\`\`\`
-
-Hourly TTL means editorial updates propagate within a reasonable window while routine renders hit cache. For breaking content, explicit cache busting via the API clears the key immediately.
-
-![Scheduling Interface](/projects/threadbase/threadbase-scheduler.png)
-
-## Job Lifecycle Observability
-
-Without tracking, a missed post is invisible until a publisher notices. Every job transition must be queryable.
-
-**PostgreSQL Schema:**
-\`\`\`sql
-CREATE TABLE job_lifecycle (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id),
-    post_id UUID REFERENCES scheduled_posts(id),
-    status VARCHAR(20) NOT NULL CHECK (status IN ('enqueued', 'executing', 'delivered', 'failed')),
-    idempotency_key VARCHAR(64) UNIQUE NOT NULL,
-    metadata JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE INDEX idx_jobs_status ON job_lifecycle(status);
-CREATE INDEX idx_jobs_user ON job_lifecycle(user_id);
-CREATE INDEX idx_jobs_created ON job_lifecycle(created_at DESC);
-\`\`\`
-
-**Redis Pub/Sub for Real-Time Status:**
-\`\`\`python
-async def publish_job_update(job_id: str, status: str):
-    await redis.publish("job:updates", json.dumps({
-        "job_id": job_id,
-        "status": status,
-        "timestamp": datetime.utcnow().isoformat()
-    }))
-\`\`\`
-
-This powers real-time dashboards and webhook notifications without polling the database.
-
-## Media Delivery via Signed URLs
-
-Supabase RLS policies secure uploads at the bucket level. Signed URLs ensure only authorized users can access media, with configurable expiration.
-
-\`\`\`python
-def get_signed_url(bucket: str, path: str, expires_in: int = 3600):
-    return supabase.storage.from_(bucket).create_signed_url(path, expires_in)
-\`\`\`
-
-## Architecture Rationale
-
-**Redis over RabbitMQ:** For this use case, Redis provides a simpler operational profile—one fewer stateful service to manage—while delivering reliable pub/sub semantics. The idempotency layer doubles as a lightweight rate limiter and cache store.
-
-**PostgreSQL Audit Trail over Log-Based Observability:** Logs rotate and disappear. A structured job_lifecycle table survives deployments, supports analytics queries ("average time from enqueued to delivered"), and integrates with the application's existing ORM.
-
-**Clerk Auth:** JWT-protected endpoints with Clerk's session management. Portal-based user management eliminated the need to build auth from scratch, and webhook-based user sync keeps the local user table in sync with Clerk's directory.
-
-## Key Learnings
-
-1. **Idempotency is non-negotiable** for scheduling operations—network retries are inevitable
-2. **Cache invalidation strategy matters more** than the cache itself; TTL-based expiry with explicit busting strikes the right balance
-3. **Observable job lifecycles build trust**—every stakeholder can answer "did my post go out?"
-4. **Signed URL access prevents media leaks** without complex infrastructure
-5. **Redis for dual-purpose caching + queuing** reduces operational complexity without sacrificing reliability`,
-            impact: "A content scheduling application demonstrating asynchronous job handling, idempotent submissions, lifecycle records, caching and signed media URLs."
+            technicalDeepDive: "## Workspace isolation at the API boundary\n\nThe API resolves the authenticated Clerk user to a workspace ID before reading or mutating posts and ideas. Queries then filter by that workspace. This keeps the tenancy boundary in the server-side data access path instead of relying on the browser to submit a trusted workspace identifier.\n\n## Separate AI formatting from application state\n\nThe formatting route calls OpenRouter and asks for platform-specific JSON output. The application stores the raw idea and generated content separately, so a draft can be edited or scheduled without regenerating the original idea. The current route handles malformed JSON as an error; schema validation and provider retry behavior are useful follow-up hardening work.\n\n## Scheduling and notifications\n\nTrigger.dev is used for delayed email reminders and scheduled task execution. A periodic queue task checks scheduled posts and triggers the post task. The reminder task fetches the post and workspace owner, builds a preview link, and sends the email through Resend.\n\n## Important boundary: publishing is not complete\n\nThe current `schedulePost` task contains a placeholder social-platform request rather than a verified X or LinkedIn publishing integration. Therefore the project should be described as a content workspace with scheduling and reminder workflows, not as a fully automated social publishing platform.\n\n## Reliability work still needed\n\nThe preview rate limiter is an in-memory map, so it is process-local and not a distributed limit across server instances. The scheduled queue and delivery path also need verified idempotency, timezone and retry behavior, plus end-to-end tests against real provider integrations.",
+            impact: "Demonstrates a multi-tenant Next.js application with authenticated workspace boundaries, AI-assisted content generation, relational persistence and scheduled notification workflows. Automated social publishing remains unfinished."
         },
-        trendingKeywords: ["LLM-Caching", "Async-Queue", "Content-AI"],
+        trendingKeywords: [
+            "Multi-Tenant-SaaS",
+            "AI-Content-Generation",
+            "Scheduled-Workflows",
+            "Next.js"
+        ],
         links: {
             github: "https://github.com/tanishapritha/threadbase",
-            live: "#"
+            live: "https://threadbase.vercel.app/"
         },
-        hasImage: true
+        hasImage: true,
+        status: "in-progress",
+        statusNote: "The authenticated content workspace and scheduled reminder workflow are implemented. Actual X/LinkedIn publishing is not complete; the current publishing task still contains a placeholder endpoint.",
+        evidence: [
+            "Clerk identity and workspace-scoped API routes protect post and idea operations.",
+            "Supabase PostgreSQL and Drizzle define the product's workspace, post, idea and preference data.",
+            "OpenRouter-backed content formatting and Trigger.dev/Resend reminder workflows are present."
+        ],
+        limitations: [
+            "The social publishing call is a placeholder, not a verified platform integration.",
+            "The in-memory preview rate limiter is not distributed across server instances.",
+            "Retry, idempotency, timezone and end-to-end provider behavior need verification."
+        ]
     },
     {
         id: "company-legal-audit",
