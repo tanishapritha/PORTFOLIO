@@ -1,7 +1,7 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, FileSpreadsheet, Database, MessageSquare, Mail, Terminal, Layers } from 'lucide-react';
+import { ArrowRight, FileSpreadsheet, Database, MessageSquare, Mail, Terminal, Layers } from 'lucide-react';
 
 export default function WorkflowStatement() {
   const tools = [
