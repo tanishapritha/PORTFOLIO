@@ -17,17 +17,17 @@ const capabilityData: CapabilityItem[] = [
   {
     num: "01",
     slug: "ai-agents",
-    title: "AI Agents",
-    headline: "Build an agent that can actually do the work.",
-    tagline: "Voice and chat agents that talk to customers, look up availability, qualify leads, and perform tasks in your systems 24/7.",
+    title: "AI Workflows",
+    headline: "Stateful workflows need explicit control and recovery.",
+    tagline: "I work on tool-using workflows that combine model reasoning with deterministic routing, persisted state and human review.",
     icon: Bot,
     canBuild: [
-      "Voice agents (telephony & inbound call booking)",
-      "Chat agents & conversational support",
-      "Lead qualification & intent scoring",
-      "Appointment booking & calendar sync",
+      "Tool calling through typed application interfaces",
+      "Stateful multi-step workflows",
+      "Conditional routing and workflow state",
+      "Human approval before consequential actions",
       "Tool calling (MCP & internal APIs)",
-      "Persistent memory & session state",
+      "Checkpointing and persisted run history",
       "RAG document grounding",
       "Human-in-the-loop escalation"
     ]
@@ -35,16 +35,16 @@ const capabilityData: CapabilityItem[] = [
   {
     num: "02",
     slug: "web-apps",
-    title: "Web Apps",
-    headline: "Custom software built around your workflow.",
-    tagline: "Fast, reliable full-stack applications with role permissions, database sync, billing, and AI features built for your exact operations.",
+    title: "Product Engineering",
+    headline: "Build the product around real user and system constraints.",
+    tagline: "Full-stack work across application flows, authentication, APIs, relational data and responsive interfaces.",
     icon: LayoutGrid,
     canBuild: [
-      "Customer-facing applications & SaaS products",
+      "React and TypeScript application interfaces",
       "Internal operations portals & admin systems",
       "Client portals for document upload & review",
       "Dashboards & operational analytics",
-      "Rapid product MVPs ready for real users",
+      "Authenticated user and session flows",
       "Secure authentication & team permissions",
       "Database-backed application architectures"
     ]
@@ -52,33 +52,33 @@ const capabilityData: CapabilityItem[] = [
   {
     num: "03",
     slug: "ai-systems",
-    title: "AI Systems",
-    headline: "AI that works with your actual company data.",
-    tagline: "Source-grounded AI search, Q&A, and document extraction with zero hallucinations and complete data sovereignty.",
+    title: "Document Intelligence",
+    headline: "Retrieval needs evidence, not just plausible answers.",
+    tagline: "Document parsing, OCR, retrieval and citation workflows with explicit checks on what the source actually supports.",
     icon: Brain,
     canBuild: [
       "RAG & source-grounded document search",
       "Document intelligence & legal compliance audits",
-      "Private enterprise knowledge bases (cloud & 100% offline)",
+      "Local and hosted document retrieval prototypes",
       "Semantic search with hybrid vector/BM25 fusion",
       "Data extraction from scanned PDFs & contracts",
       "Grounded generation with bounding-box citations",
-      "Automated evaluation & verification suites"
+      "Evidence validation and regression checks"
     ]
   },
   {
     num: "04",
     slug: "automation",
-    title: "Automation",
-    headline: "Remove repetitive work from the workflow.",
-    tagline: "Background pipelines that ingest data, reason with AI, orchestrate tools, and synchronize your business systems reliably.",
+    title: "Evaluation & Reliability",
+    headline: "Measure behavior and design for failure.",
+    tagline: "I focus on testing, deterministic verification, retries, failure boundaries and observability around AI features.",
     icon: Zap,
     canBuild: [
-      "Inbound lead workflows & 5-min SLA gates",
+      "Deterministic evaluators and benchmark fixtures",
       "Automated data processing & OCR parsing",
-      "Slack & WhatsApp alert hubs with 1-click actions",
+      "Unit, integration and regression tests",
       "Scheduled background jobs & sync workers",
-      "AI-assisted triage & human handoffs",
+      "Timeouts, retries and provider fallbacks",
       "Back-office document & invoice automation",
       "Deduplication & idempotency layers"
     ]
@@ -86,35 +86,35 @@ const capabilityData: CapabilityItem[] = [
   {
     num: "05",
     slug: "backend",
-    title: "Backend",
-    headline: "The resilient infrastructure behind the product.",
-    tagline: "REST APIs, asynchronous queues, background workers, database architectures, and third-party integrations engineered for reliability.",
+    title: "Backend Systems",
+    headline: "The data and execution layer behind every feature.",
+    tagline: "API design, relational data modeling, background processing and service boundaries for applications that need predictable behavior.",
     icon: Server,
     canBuild: [
-      "High-throughput asynchronous REST & WebSocket APIs",
+      "FastAPI REST endpoints and request validation",
       "Relational database schemas & optimization (PostgreSQL)",
       "Secure authentication & role-based session control",
       "Async job queues & worker clusters (Redis Streams)",
-      "External services & payment webhook consumers",
-      "Semantic caching & rate-limiting layers",
+      "Third-party API and provider integrations",
+      "Idempotency, caching and rate limiting where needed",
       "Distributed telemetry & structured logging"
     ]
   },
   {
     num: "06",
     slug: "integrations",
-    title: "Integrations",
-    headline: "Connect new software to what you already use.",
-    tagline: "You don't need to replace your entire stack. I build intelligent bridges across spreadsheets, CRMs, chat apps, and databases.",
+    title: "System Integration",
+    headline: "Make separate services behave like one system.",
+    tagline: "Provider APIs, worker-to-API communication, webhooks and shared data contracts across application boundaries.",
     icon: Network,
     canBuild: [
-      "Excel & Google Sheets two-way sync bridges",
-      "HubSpot, Salesforce & CRM data pipelines",
-      "Notion & internal company docs",
-      "WhatsApp & Slack automated assistants",
+      "Private worker-to-API communication",
+      "Authentication and ownership boundaries",
+      "Webhook and event-driven integrations",
+      "Voice, transcription and text-to-speech providers",
       "Email ingestion & notification dispatchers",
       "Custom REST APIs & webhook listeners",
-      "Legacy database normalization layers"
+      "Schema migrations and data contracts"
     ]
   }
 ];
@@ -135,7 +135,7 @@ export default function CapabilitiesSection() {
       <div className="container">
         {/* Section Header */}
         <div className="section-header-editorial">
-          <span className="section-kicker">Core Capabilities</span>
+          <span className="section-kicker">Engineering Focus</span>
           <h2 className="section-heading-large">
             What I build
           </h2>
