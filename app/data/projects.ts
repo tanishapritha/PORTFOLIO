@@ -696,7 +696,7 @@ By monitoring transcription streams, the system proactively fetches documents re
                 "Hybrid Retrieval: Semantic Dense Search + BM25 Keyword Search.",
                 "Abstention Gate: Multi-metric evaluation (variance, coverage) blocks weak answers.",
                 "Faithfulness Loop: Post-generation claim verification against docs.",
-                "Metadata-Rich Chunking: clause_id + source hierarchy for 100% traceability.",
+                "Metadata-rich chunking: clause IDs and source hierarchy are retained for traceability.",
                 "Audit Persistence: Immutable logging of queries, confidence, grounding nodes."
             ],
             technicalDeepDive: "Breakthrough: deterministic refusal. Custom Confidence Scorer factors retriever agreement + term coverage. 1.0 faithfulness + HIGH confidence = delivery. Otherwise, graceful abstention.",
