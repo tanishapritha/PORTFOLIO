@@ -27,7 +27,7 @@ export default function SelectedWork() {
           </div>
 
           <Link href="/work" className="btn btn-outline d-none-mobile">
-            <span>View All 9 Projects</span>
+            <span>View All {projects.length + 1} Projects</span>
             <ArrowRight size={15} />
           </Link>
         </div>
