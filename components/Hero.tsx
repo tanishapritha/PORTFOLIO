@@ -12,7 +12,7 @@ export default function Hero() {
         {/* Left Column: Core Positioning & CTAs */}
         <div className="hero-left-col">
           <div className="hero-kicker-row">
-            <span className="section-kicker">AI ENGINEER</span>
+            <span className="section-kicker">AI ENGINEERING · BACKEND</span>
             <div className="availability-pill">
               <span className="status-dot-green"></span>
               <span>{siteConfig.availability}</span>
@@ -20,11 +20,11 @@ export default function Hero() {
           </div>
 
           <h1 className="hero-headline serif-display">
-            I build <span className="serif-italic accent-text">AI systems that actually work.</span>
+            I build <span className="serif-italic accent-text">AI products and the backend systems behind them.</span>
           </h1>
 
           <p className="hero-subtext">
-            Agentic workflows, LLM applications, RAG, voice AI, and backend infrastructure built from research to working systems.
+            I work across Python, FastAPI, TypeScript and PostgreSQL to build voice AI, workflow systems and evaluation tooling, from APIs and data models to integrations, testing and deployment.
           </p>
 
           <div className="hero-actions-row">
@@ -54,7 +54,7 @@ export default function Hero() {
             </div>
             <div className="portrait-caption">
               <span className="caption-name">Tanisha Pritha</span>
-              <span className="caption-detail">Agentic systems, LLM applications & AI engineering</span>
+              <span className="caption-detail">AI engineering, backend systems & voice AI</span>
             </div>
           </div>
         </div>
