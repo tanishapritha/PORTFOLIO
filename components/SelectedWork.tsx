@@ -22,7 +22,7 @@ export default function SelectedWork() {
               Selected work
             </h2>
             <p className="section-description">
-              Real systems, multi-agent graphs, and asynchronous infrastructure engineered for production.
+              Case studies across workflow orchestration, backend systems, retrieval and AI evaluation.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export default function SelectedWork() {
                   </div>
                 </div>
                 <div className="frame-footer mono">
-                  <span>40% Token Cost Reduction via Deterministic Edges</span>
+                  <span>Deterministic routing keeps known transitions off the model path</span>
                 </div>
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function SelectedWork() {
               <div className="card-story-box">
                 <span className="story-label">ENGINEERING HIGHLIGHT:</span>
                 <p className="story-text">
-                  4-agent async orchestration pipeline reducing 60-hour legal audits to 2-minute verified reports with hybrid search (pgvector + BM25) and exact bounding-box page citations.
+                  Layout-aware PDF parsing, requirement-level vector-plus-keyword retrieval, evidence quotes, page references and SHA-256 report snapshots.
                 </p>
               </div>
 
